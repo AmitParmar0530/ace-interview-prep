@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="System Design Concepts — Caching Strategy and Pagination at Scale, with diagrams and worked examples." />
+  <title>System Design Concepts · Interview Prep</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ─── TOP NAV ─────────────────────────────────────────────────────────── -->
+<header class="topnav" role="banner">
+  <div class="topnav-inner">
+    <a href="../../index.html" class="back-home">← Hub</a>
+    <span class="nav-logo">⚡ System Design Concepts</span>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#caching">Caching Strategy</a>
+      <a href="#pagination">Pagination at Scale</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero" aria-label="Introduction">
+  <div class="hero-inner">
+    <div class="badge">System Design · Deep Dives</div>
+    <h1>System Design <span class="gradient-text">Concepts</span></h1>
+    <p class="hero-subtitle">
+      Two core building blocks every senior engineer must know cold —
+      with diagrams, decision frameworks, and code-level specifics.
+    </p>
+    <div class="hero-chips">
+      <span class="chip">Redis caching</span>
+      <span class="chip">Cache hit rates</span>
+      <span class="chip">Offset vs Cursor pagination</span>
+      <span class="chip">Bloom filters</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONCEPT INDEX ────────────────────────────────────────────────────── -->
+<div class="concept-index">
+  <div class="container">
+    <a href="#caching" class="ci-card">
+      <div class="ci-icon">⚡</div>
+      <div><strong>Caching Strategy</strong><p>Redis design, cache flows, hit rates, invalidation, Bloom filter</p></div>
+      <span class="ci-arrow">→</span>
+    </a>
+    <a href="#pagination" class="ci-card">
+      <div class="ci-icon">📄</div>
+      <div><strong>Pagination at Scale</strong><p>Why offset breaks, cursor-based pagination, composite keys</p></div>
+      <span class="ci-arrow">→</span>
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- ─── CACHING STRATEGY ─────────────────────────────────────────────── -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<section id="caching" class="section" aria-labelledby="cache-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Concept 1</span>
+      <h2 id="cache-title">Caching Strategy</h2>
+      <p class="section-desc">How to design a Redis-backed caching layer for a URL shortener — the patterns apply to any high-read system.</p>
+    </div>
+
+    <!-- Cache Key Design -->
+    <h3 class="subsection-title">Cache Key Design</h3>
+    <div class="design-grid">
+      <div class="design-item">
+        <div class="di-label">Key format</div>
+        <div class="code-inline">url:{short_url}</div>
+        <p>Example: <code>url:9i91c0</code></p>
+      </div>
+      <div class="design-item">
+        <div class="di-label">Value (JSON)</div>
+        <div class="code-inline">{ longURL, expiresAt, isCustom }</div>
+        <p>Store only what redirect needs — keep it small.</p>
+      </div>
+      <div class="design-item">
+        <div class="di-label">TTL</div>
+        <div class="code-inline">86400 sec (24h)</div>
+        <p>Popular URLs stay cached. Unpopular ones expire and free memory.</p>
+      </div>
+    </div>
+
+    <!-- Cache Flow -->
+    <h3 class="subsection-title">Cache Flow — Redirect Request</h3>
+    <div class="flow-diagram" role="img" aria-label="Cache flow diagram">
+      <div class="flow-node flow-client">Client<br/><small>GET /9i91c0</small></div>
+      <div class="flow-line">→</div>
+      <div class="flow-node flow-redis">Redis<br/><small>GET url:9i91c0</small></div>
+
+      <div class="flow-branch">
+        <div class="branch-left">
+          <div class="branch-label branch-hit">✅ Cache HIT</div>
+          <div class="flow-node flow-hit">Return longURL<br/><small>&lt; 1ms</small></div>
+        </div>
+        <div class="branch-right">
+          <div class="branch-label branch-miss">❌ Cache MISS</div>
+          <div class="flow-node flow-db">Query Database<br/><small>~50ms first request</small></div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-node flow-cache-set">SET url:9i91c0 EX 86400<br/><small>Cache the result</small></div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-node flow-hit">Return longURL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hit Rate -->
+    <h3 class="subsection-title">Cache Hit Rate Strategy</h3>
+    <div class="callout callout-info">
+      <div class="callout-icon">🎯</div>
+      <div><strong>Target: 90%+ hit rate.</strong> The distribution of URL access follows a power law — a small percentage of URLs get the vast majority of clicks.</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Cache hit rate by URL type">
+        <thead>
+          <tr><th>URL Type</th><th>Access Pattern</th><th>Cache Behavior</th><th>Outcome</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Popular URLs</strong></td>
+            <td>Thousands of clicks/day</td>
+            <td>TTL refreshed on each access → always cached</td>
+            <td><span class="tag tag-green">Cached</span></td>
+          </tr>
+          <tr>
+            <td><strong>Unpopular URLs</strong></td>
+            <td>Once a month</td>
+            <td>May expire between visits</td>
+            <td><span class="tag tag-yellow">DB fallback</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Write-Through Cache -->
+    <h3 class="subsection-title">Write-Through Cache</h3>
+    <p class="sub-intro">Ensure the first redirect after URL creation is fast — cache on write, not on first read.</p>
+
+    <div class="code-block" data-label="URL Creation — Write-Through">
+      <button class="copy-btn">Copy</button>
+      <pre><code>// 1. Insert into database
+INSERT INTO urls (short_url, long_url, expires_at, is_custom) VALUES (...)
+
+// 2. Immediately cache the result
+SET url:{short_url} {longURL, expiresAt} EX 86400
+
+// Result: First redirect hits cache, not DB</code></pre>
+    </div>
+
+    <!-- Cache Invalidation -->
+    <h3 class="subsection-title">Cache Invalidation</h3>
+    <div class="invalidation-grid">
+      <div class="inv-card">
+        <div class="inv-trigger">URL Updated</div>
+        <div class="code-block code-block-sm" data-label="SQL + Redis">
+          <pre><code>UPDATE urls SET long_url = ?
+  WHERE short_url = ?
+
+DEL url:{short_url}
+-- next request rebuilds from DB</code></pre>
+        </div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-trigger">URL Deleted</div>
+        <div class="code-block code-block-sm" data-label="SQL + Redis">
+          <pre><code>DELETE FROM urls
+  WHERE short_url = ?
+
+DEL url:{short_url}</code></pre>
+        </div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-trigger">URL Expired (Cron)</div>
+        <div class="code-block code-block-sm" data-label="Cron Job">
+          <pre><code>-- Cron deletes expired URLs
+DELETE FROM urls
+  WHERE expires_at < NOW()
+
+DEL url:{short_url}
+-- for each deleted row</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloom Filter -->
+    <h3 class="subsection-title">Bloom Filter Optimization</h3>
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div>
+        <strong>Problem:</strong> Cache miss for a <em>non-existent</em> short URL still hits the DB, returns nothing — a wasted query that can be exploited at scale.
+      </div>
+    </div>
+
+    <div class="bloom-layout">
+      <div class="bloom-facts">
+        <div class="bloom-fact"><div class="bf-label">Size</div><div class="bf-val">5 MB for 10M URLs</div></div>
+        <div class="bloom-fact"><div class="bf-label">False positive rate</div><div class="bf-val">~1%</div></div>
+        <div class="bloom-fact"><div class="bf-label">False negative rate</div><div class="bf-val">0% (by design)</div></div>
+        <div class="bloom-fact"><div class="bf-label">Lookup time</div><div class="bf-val">O(k) — constant</div></div>
+      </div>
+
+      <div class="code-block" data-label="Bloom Filter Flow">
+        <button class="copy-btn">Copy</button>
+        <pre><code>// On redirect request for short_url:
+if bf.contains(short_url) == false:
+    return 404  // definitely doesn't exist — no DB query
+
+if bf.contains(short_url) == true:
+    // might exist (1% false positive)
+    result = query_db(short_url)
+    if result:
+        cache it → return longURL
+    else:
+        return 404
+
+// On URL creation:
+INSERT INTO urls (...)
+bf.add(short_url)
+SET url:{short_url} {...} EX 86400</code></pre>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">💡</div>
+      <div>
+        <strong>Interview signal:</strong> Mentioning the Bloom filter optimization unprompted shows you think about attack vectors and wasted DB reads — a Dive Deep + Frugality signal.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- ─── PAGINATION ───────────────────────────────────────────────────── -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<section id="pagination" class="section section-alt" aria-labelledby="pagination-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Concept 2</span>
+      <h2 id="pagination-title">Pagination at Scale</h2>
+      <p class="section-desc">Why offset pagination breaks in real systems and how cursor-based pagination solves it.</p>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">🎯</div>
+      <div><strong>Context:</strong> When building APIs (order history, transactions, feeds), we need to return large datasets in chunks. The choice of pagination strategy has major correctness and performance implications at scale.</div>
+    </div>
+
+    <!-- Offset Problems -->
+    <h3 class="subsection-title">❌ Offset Pagination — Why It Breaks</h3>
+
+    <div class="code-block" data-label="Offset API + SQL">
+      <button class="copy-btn">Copy</button>
+      <pre><code>GET /orders?page=3&size=50
+
+SELECT * FROM orders
+  OFFSET 100 LIMIT 50;</code></pre>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="prob-icon">🔴</div>
+        <h4>Insert Issue</h4>
+        <p>New records inserted at the top shift all positions. Page 3 now contains different rows than when you fetched page 2 — <strong>records get skipped</strong>.</p>
+        <div class="visual-offset">
+          <div class="offset-row offset-before"><span>Before:</span><div class="off-cells"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+          <div class="offset-row offset-after"><span>After insert:</span><div class="off-cells"><span class="off-new">NEW</span><span>1</span><span>2</span><span>3</span><span class="off-skip">4 ←skip</span></div></div>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">🔴</div>
+        <h4>Delete Issue</h4>
+        <p>Deleted rows shift positions the other way — <strong>records appear on two consecutive pages</strong> (duplicates).</p>
+        <div class="visual-offset">
+          <div class="offset-row offset-before"><span>Before:</span><div class="off-cells"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+          <div class="offset-row offset-after"><span>After delete 2:</span><div class="off-cells"><span>1</span><span>3</span><span>4</span><span class="off-dup">4 ←dup</span><span>5</span></div></div>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">🔴</div>
+        <h4>Performance Issue</h4>
+        <p>Large <code>OFFSET</code> forces the DB to scan and discard all preceding rows — <strong>gets slower the deeper you paginate</strong>. Catastrophic for millions of records.</p>
+        <div class="perf-bar-wrap">
+          <div class="perf-row"><span>Page 1 (OFFSET 0)</span><div class="perf-bar" style="width:8%"></div><span class="perf-ms">~2ms</span></div>
+          <div class="perf-row"><span>Page 100 (OFFSET 5000)</span><div class="perf-bar" style="width:45%"></div><span class="perf-ms">~120ms</span></div>
+          <div class="perf-row"><span>Page 1000 (OFFSET 50k)</span><div class="perf-bar" style="width:90%"></div><span class="perf-ms">~800ms</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-icon">🧠</div>
+      <div>
+        <strong>Core insight:</strong> Offset pagination is <em>position-based</em> but real-world systems need <em>data-consistent traversal</em>. Positions change when data changes — that's the fundamental mismatch.
+      </div>
+    </div>
+
+    <!-- Cursor Solution -->
+    <h3 class="subsection-title">✅ Cursor-Based Pagination — The Fix</h3>
+
+    <div class="code-block" data-label="Cursor API + SQL">
+      <button class="copy-btn">Copy</button>
+      <pre><code>GET /orders?limit=50&cursor=order_12345
+
+SELECT * FROM orders
+WHERE (created_at, id) > ('2026-04-20T10:00:00', 'order_12345')
+ORDER BY created_at, id
+LIMIT 50;</code></pre>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon why-green">✅</div>
+        <h4>Consistency</h4>
+        <p>Based on the <strong>last seen item</strong>, not its position. Inserts and deletes don't cause skipping or duplication.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon why-green">✅</div>
+        <h4>Performance</h4>
+        <p>Uses a <strong>composite index</strong> on <code>(created_at, id)</code> — avoids full scan. Stays fast regardless of how deep you paginate.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon why-green">✅</div>
+        <h4>Real-Time Safe</h4>
+        <p>Works even when data is <strong>continuously being inserted or deleted</strong>. The cursor always points to a stable position in the data.</p>
+      </div>
+    </div>
+
+    <!-- Visual Comparison -->
+    <h3 class="subsection-title">Visual Intuition</h3>
+    <div class="visual-compare">
+      <div class="vc-panel vc-bad">
+        <div class="vc-label">Offset ❌</div>
+        <div class="vc-items">
+          <span class="vi-item">1</span><span class="vi-item">2</span>
+          <span class="vi-item vi-fetched">3</span><span class="vi-item vi-fetched">4</span>
+          <span class="vi-item vi-fetched">5</span><span class="vi-item vi-fetched">6</span>
+          <span class="vi-item vi-new">NEW</span>
+          <span class="vi-item vi-skip">7 ✗</span><span class="vi-item">8</span>
+        </div>
+        <p class="vc-note">Insert shifts page boundary → item 7 is skipped</p>
+      </div>
+      <div class="vc-panel vc-good">
+        <div class="vc-label">Cursor ✅</div>
+        <div class="vc-items">
+          <span class="vi-item">1</span><span class="vi-item">2</span>
+          <span class="vi-item vi-fetched">3</span><span class="vi-item vi-fetched">4</span>
+          <span class="vi-item vi-fetched vi-cursor">5 ← cursor</span>
+          <span class="vi-item vi-new">NEW</span>
+          <span class="vi-item vi-next">6</span><span class="vi-item vi-next">7</span>
+        </div>
+        <p class="vc-note">Cursor = item 5 → next fetch starts at item 6, regardless of inserts</p>
+      </div>
+    </div>
+
+    <!-- Best Practices -->
+    <h3 class="subsection-title">Senior-Level Best Practices</h3>
+    <div class="bp-list">
+      <div class="bp-item">
+        <div class="bp-num">01</div>
+        <div>
+          <strong>Use composite cursor: (timestamp, id)</strong>
+          <p>Timestamp alone can collide (multiple records at the same second). Adding ID as a tiebreaker makes the cursor globally unique and the WHERE clause deterministic.</p>
+        </div>
+      </div>
+      <div class="bp-item">
+        <div class="bp-num">02</div>
+        <div>
+          <strong>Index the cursor fields</strong>
+          <p>Create a composite index on <code>(created_at, id)</code>. Without it, the cursor WHERE clause causes a full table scan — exactly the problem you were solving.</p>
+          <div class="code-block code-block-sm" data-label="SQL">
+            <pre><code>CREATE INDEX idx_orders_cursor
+  ON orders (created_at, id);</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="bp-item">
+        <div class="bp-num">03</div>
+        <div>
+          <strong>Encode cursor as Base64 for clean APIs</strong>
+          <p>Don't expose raw timestamps and IDs in the API. Encode: <code>Base64("2026-04-20T10:00:00|order_12345")</code>. This also lets you change cursor internals without a breaking API change.</p>
+        </div>
+      </div>
+      <div class="bp-item">
+        <div class="bp-num">04</div>
+        <div>
+          <strong>Support forward and backward pagination</strong>
+          <p>Use <code>after</code> and <code>before</code> parameters with different WHERE clauses. <code>after=X</code> → items newer than X. <code>before=X</code> → items older than X (reverse ORDER BY).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <h3 class="subsection-title">Side-by-Side Comparison</h3>
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Offset vs cursor pagination comparison">
+        <thead>
+          <tr><th>Dimension</th><th>Offset Pagination</th><th>Cursor Pagination</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Consistency during mutations</strong></td>
+            <td><span class="tag tag-red">Skips / Duplicates</span></td>
+            <td><span class="tag tag-green">Stable</span></td>
+          </tr>
+          <tr>
+            <td><strong>Performance at depth</strong></td>
+            <td><span class="tag tag-red">Degrades (full scan)</span></td>
+            <td><span class="tag tag-green">Constant (index seek)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Random page access</strong></td>
+            <td><span class="tag tag-green">Possible (e.g., page 47)</span></td>
+            <td><span class="tag tag-red">Not possible</span></td>
+          </tr>
+          <tr>
+            <td><strong>Implementation complexity</strong></td>
+            <td><span class="tag tag-green">Simple</span></td>
+            <td><span class="tag tag-yellow">Moderate</span></td>
+          </tr>
+          <tr>
+            <td><strong>When to use</strong></td>
+            <td>Static data, admin dashboards, small datasets</td>
+            <td>Feeds, order history, real-time APIs, large datasets</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">⭐</div>
+      <div>
+        <strong>Interview signal:</strong> If a system design problem involves listing user data at scale (orders, notifications, posts), proactively say: "For the list API I'd use cursor-based pagination with a composite cursor on <code>(created_at, id)</code> and a covering index — offset pagination would degrade at scale and cause consistency issues with real-time data."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <p>Amazon SDE II Interview Prep · System Design Concepts</p>
+    <p class="footer-sub">Source: System Design Concepts.docx · 2026</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

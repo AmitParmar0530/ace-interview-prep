@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Core Concepts — Amazon SDE II Interview Prep</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<nav>
+  <div class="nav-header">
+    <a href="../../index.html" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:12px;border:1px solid var(--border);border-radius:6px;padding:4px 10px;transition:color .15s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">← Hub</a>
+    <h2>Core Concepts</h2>
+    <p>Amazon SDE II — System Design</p>
+    <input id="navSearch" placeholder="Search topics…" style="margin-top:10px;width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;">
+  </div>
+  <a href="#scalability"><span class="num">01</span> Scalability</a>
+  <a href="#availability"><span class="num">02</span> Availability</a>
+  <a href="#reliability"><span class="num">03</span> Reliability</a>
+  <a href="#latency"><span class="num">04</span> Latency, Throughput & BW</a>
+  <a href="#spof"><span class="num">05</span> SPOF</a>
+  <a href="#load-balancer"><span class="num">06</span> Load Balancer</a>
+  <a href="#consistent-hashing"><span class="num">07</span> Consistent Hashing</a>
+  <a href="#stateful-stateless"><span class="num">08</span> Stateful vs Stateless</a>
+  <a href="#idempotency"><span class="num">09</span> Idempotency</a>
+  <a href="#distributed-transactions"><span class="num">10</span> Distributed Transactions</a>
+  <a href="#message-queue"><span class="num">11</span> Message Queue</a>
+  <a href="#communication-patterns"><span class="num">12</span> Communication Patterns</a>
+  <a href="#geo-redundancy"><span class="num">13</span> Geo-Redundancy</a>
+  <a href="#ai-engineering"><span class="num">14</span> AI Engineering</a>
+</nav>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button id="themeBtn">☀️ Light</button>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">Amazon SDE II Interview Prep</div>
+    <h1>Core Concepts</h1>
+    <p>14 cheat sheets covering system design fundamentals — from scalability and availability to distributed transactions and AI engineering.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="n">14</div><div class="l">Topics</div></div>
+      <div class="stat"><div class="n">6+</div><div class="l">Rules per Topic</div></div>
+      <div class="stat"><div class="n">SDE II</div><div class="l">Level</div></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 01 SCALABILITY -->
+  <!-- ============================================================ -->
+  <section id="scalability">
+    <h2><span class="icon">📈</span> Scalability <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Ability to handle increased load by adding resources — without a full architectural overhaul. <strong>Measure first, then scale the bottleneck.</strong></p>
+
+    <h3>Vertical vs Horizontal Scaling</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>⬆ Vertical (Scale Up)</h4>
+        <ul>
+          <li>No code changes — just resize</li>
+          <li>Low latency, no network hops</li>
+          <li>No distributed complexity</li>
+          <li>Hard ceiling — biggest machine wins</li>
+          <li>Single point of failure</li>
+          <li>Best for: early stage, databases, predictable growth</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>↔ Horizontal (Scale Out)</h4>
+        <ul>
+          <li>No hard limit — keep adding servers</li>
+          <li>Fault tolerant — no SPOF</li>
+          <li>Geographic distribution possible</li>
+          <li>Requires stateless services</li>
+          <li>Data consistency is complex</li>
+          <li>Best for: high traffic, Google/Netflix scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Making Services Stateless (Required for Horizontal Scaling)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sessions</th><th>Auth Tokens</th><th>File Uploads</th></tr></thead>
+        <tbody><tr>
+          <td>Move from server-local to shared <strong>Redis / Memcached</strong> store</td>
+          <td>Use <strong>JWT</strong> instead of server-side sessions</td>
+          <td>Store in <strong>S3 / object storage</strong>, not local disk</td>
+        </tr></tbody>
+      </table>
+    </div>
+
+    <h3>Database Scaling Strategies</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>Use When</th><th>Pros</th><th>Cons</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Read Replicas</strong></td><td>Read:Write ≥ 10:1</td><td>Simple to set up (managed)</td><td>Replication lag, no help for writes</td></tr>
+          <tr><td><strong>Sharding</strong></td><td>Write-heavy load</td><td>Scales reads AND writes</td><td>Cross-shard queries expensive, painful rebalancing</td></tr>
+          <tr><td><strong>NoSQL</strong></td><td>Flexible scale, eventual OK</td><td>Auto distribution baked in</td><td>No joins, denormalize data</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Scaling Journey: 0 to 10M+ Users</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Users</th><th>What You Add</th><th>Next Bottleneck</th></tr></thead>
+        <tbody>
+          <tr><td>0 – 10K</td><td>Single server</td><td>App + DB compete for CPU/RAM</td></tr>
+          <tr><td>10K – 100K</td><td>Separate DB server</td><td>Database read load</td></tr>
+          <tr><td>100K – 500K</td><td>Redis cache layer</td><td>Single app server</td></tr>
+          <tr><td>500K – 2M</td><td>Load balancer + N app servers</td><td>Database write/read volume</td></tr>
+          <tr><td>2M – 10M</td><td>Read replicas</td><td>Write throughput on primary</td></tr>
+          <tr><td>10M+</td><td>Sharding</td><td>Operational complexity</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Key Load Metrics</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Example Value</th></tr></thead>
+        <tbody>
+          <tr><td>Requests per second (RPS)</td><td>10,000 RPS</td></tr>
+          <tr><td>Concurrent users</td><td>50,000</td></tr>
+          <tr><td>DB queries per second (QPS)</td><td>50,000 QPS</td></tr>
+          <tr><td>Redis ops/sec (single node)</td><td>100K+ ops</td></tr>
+          <tr><td>Message rate (Kafka)</td><td>100K msg/s</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 5 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Vertical first — simple, fast, and often enough for years. Don't over-engineer early.</div>
+          <div class="rule"><span class="num">02</span> Stateless app servers are a prerequisite for horizontal scaling. Session store → Redis.</div>
+          <div class="rule"><span class="num">03</span> DBs are the hardest to scale — identify read vs write bottleneck before choosing replicas vs sharding.</div>
+          <div class="rule"><span class="num">04</span> Cache aggressively — Redis handles 100K ops/sec; your DB does not.</div>
+          <div class="rule"><span class="num">05</span> Always identify the bottleneck first. Adding app servers doesn't help if the DB is choking.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 02 AVAILABILITY -->
+  <!-- ============================================================ -->
+  <section id="availability">
+    <h2><span class="icon">🟢</span> Availability <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">How often your system is operational and accessible. A highly available system continues functioning even when individual components fail.</p>
+
+    <div class="card info">
+      <div class="card-label">Formula</div>
+      <code>Availability = Uptime / (Uptime + Downtime)</code><br>
+      Example: Up 364 days, down 1 day → 364/365 = <strong>99.73%</strong> (below three nines!)
+    </div>
+
+    <h3>The Nines of Availability</h3>
+    <div class="table-wrap">
+      <table class="nines">
+        <thead><tr><th>Availability</th><th>Per Year</th><th>Per Month</th><th>Per Week</th></tr></thead>
+        <tbody>
+          <tr><td>99% (two nines)</td><td>3.65 days</td><td>7.3 hours</td><td>1.68 hours</td></tr>
+          <tr><td>99.9% (three nines)</td><td>8.76 hours</td><td>43.8 minutes</td><td>10.1 minutes</td></tr>
+          <tr><td>99.99% (four nines)</td><td>52.6 minutes</td><td>4.38 minutes</td><td>1.01 minutes</td></tr>
+          <tr><td>99.999% (five nines)</td><td>5.26 minutes</td><td>26.3 seconds</td><td>6.05 seconds</td></tr>
+          <tr><td>99.9999% (six nines)</td><td>31.5 seconds</td><td>2.63 seconds</td><td>0.6 seconds</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Series vs Parallel Availability</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>🔗 Series (all must work)</h4>
+        <ul>
+          <li>Availability MULTIPLIES — gets worse</li>
+          <li>99.9% × 99.9% × 99.9% = 99.7%</li>
+          <li>Every component reduces overall</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>⚡ Parallel (any can work)</h4>
+        <ul>
+          <li>Failure probability MULTIPLIES — much better</li>
+          <li>0.1% × 0.1% = 0.0001% failure → 99.9999%</li>
+          <li>Two 99.9% servers → nearly SIX nines</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Common Failure Modes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Category</th><th>What Fails</th><th>Key Fact</th></tr></thead>
+        <tbody>
+          <tr><td>Hardware</td><td>HDDs, SSDs, servers, switches, power</td><td>HDD: 2-4%/yr failure rate. 10K servers = hundreds/yr. Routine.</td></tr>
+          <tr><td>Software</td><td>Bugs, memory leaks, deadlocks, cascades</td><td>Hardware breaks randomly. Software breaks creatively.</td></tr>
+          <tr><td>Network</td><td>Packet loss, latency spikes, DNS failures</td><td>Intermittent and painful to debug.</td></tr>
+          <tr><td>Human Error</td><td>Config mistakes, bad deploys, accidental deletes</td><td><strong>70-80% of outages are caused by human error.</strong> Automate everything.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Redundancy Patterns</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>State</th><th>Failover Time</th><th>Cost</th><th>Use When</th></tr></thead>
+        <tbody>
+          <tr><td>Cold Standby</td><td>Powered off, needs to boot</td><td>5–15 minutes</td><td>Lowest</td><td>DR only</td></tr>
+          <tr><td>Warm Standby</td><td>Running, receiving data, not in LB</td><td>Seconds–mins</td><td>Medium</td><td>Non-critical</td></tr>
+          <tr><td>Hot Standby</td><td>Fully synced, ready to serve immediately</td><td>Seconds</td><td>Highest</td><td>Production</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Redundancy Across All Layers</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>How to Make Redundant</th><th>Failure Mode If Not Done</th></tr></thead>
+        <tbody>
+          <tr><td>DNS</td><td>Multiple DNS providers, Anycast routing</td><td>Name resolution fails globally</td></tr>
+          <tr><td>Load Balancer</td><td>Cloud-managed LB or keepalived + virtual IP</td><td>All traffic stops at entry point</td></tr>
+          <tr><td>App Servers</td><td>Active-active, stateless, auto-scaling group</td><td>No compute to handle requests</td></tr>
+          <tr><td>Cache</td><td>Redis Cluster, consistent hashing</td><td>DB overwhelmed on cache miss</td></tr>
+          <tr><td>Database</td><td>Replication + automatic failover (Patroni/MHA)</td><td>Total data layer outage</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Availability = Uptime / (Uptime + Downtime). One day of downtime = 99.73% (below 3 nines).</div>
+          <div class="rule"><span class="num">02</span> Series multiplies failure. Parallel multiplies availability. Always push toward parallel.</div>
+          <div class="rule"><span class="num">03</span> 70-80% of outages are human error. Automate deployments, enforce guardrails.</div>
+          <div class="rule"><span class="num">04</span> Hot standby = fastest failover (seconds). Cold standby = cheapest (minutes). Choose based on RTO.</div>
+          <div class="rule"><span class="num">05</span> Circuit Breaker: CLOSED (normal) → OPEN (fail fast) → HALF-OPEN (probe). Prevents cascading failures.</div>
+          <div class="rule"><span class="num">06</span> Availability ≠ Reliability. A system can be always up but give wrong answers. Don't conflate them.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 03 RELIABILITY -->
+  <!-- ============================================================ -->
+  <section id="reliability">
+    <h2><span class="icon">🔒</span> Reliability <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Probability a system performs its intended function <em>correctly</em> over time, under specified conditions. Not just responding — responding right.</p>
+
+    <div class="card warn">
+      <div class="card-label">Critical Distinction</div>
+      A payment system that charges twice is <strong>AVAILABLE</strong> (processes requests) but <strong>UNRELIABLE</strong> (processes incorrectly).
+    </div>
+
+    <h3>Reliability vs Related Concepts</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concept</th><th>Question It Answers</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Availability</strong></td><td>Is the system responding?</td><td>System returns HTTP 200</td></tr>
+          <tr><td><strong>Reliability</strong></td><td>Is the response correct?</td><td>The balance returned is accurate</td></tr>
+          <tr><td><strong>Fault Tolerance</strong></td><td>Does it keep working when components fail?</td><td>Works with one DB replica down</td></tr>
+          <tr><td><strong>Durability</strong></td><td>Is data preserved despite failures?</td><td>Data survives disk failure</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Measuring Reliability</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>MTBF — Mean Time Between Failures</h4>
+        <ul>
+          <li>MTBF = Total Operating Time / Number of Failures</li>
+          <li>Higher MTBF = failures less frequent. <strong>Maximize.</strong></li>
+          <li>Improve: better hardware, redundancy, preventive maintenance</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>MTTR — Mean Time To Recovery</h4>
+        <ul>
+          <li>MTTR = Total Downtime / Number of Failures</li>
+          <li>Lower MTTR = faster recovery. <strong>Minimize.</strong></li>
+          <li>Improve: monitoring, runbooks, automation, on-call practice</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card success">
+      <div class="card-label">Key Insight</div>
+      Reducing MTTR often has <strong>MORE impact</strong> than reducing failure rate. If you cannot prevent failures, recover fast.
+    </div>
+
+    <h3>Graceful Degradation — 4 Levels</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th>State</th><th>E-commerce Example</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge green">Full</span></td><td>All features available</td><td>Personalized recs + real-time inventory + all payment options</td></tr>
+          <tr><td><span class="badge blue">Partial</span></td><td>Non-critical features disabled</td><td>Generic recs + cached inventory + primary payment options only</td></tr>
+          <tr><td><span class="badge yellow">Core Only</span></td><td>Only essential functions</td><td>Browse products + checkout with basic payment</td></tr>
+          <tr><td><span class="badge red">Emergency</span></td><td>Minimal functionality</td><td>Display cached product pages + accept orders for later processing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Circuit Breaker Pattern</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>State</th><th>Behaviour</th><th>Transitions To</th><th>Why It Helps</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge green">CLOSED</span></td><td>Normal. All requests pass. Track failure count.</td><td>→ OPEN: failures exceed threshold (e.g. 5 in 30s)</td><td>Happy path operation</td></tr>
+          <tr><td><span class="badge red">OPEN</span></td><td>Fail immediately. NO calls to failing dependency.</td><td>→ HALF-OPEN: after timeout (e.g. 30s)</td><td>Saves resources, lets dep recover</td></tr>
+          <tr><td><span class="badge yellow">HALF-OPEN</span></td><td>Limited test requests allowed through.</td><td>→ CLOSED if success, → OPEN if fail</td><td>Probes recovery safely</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Reliability ≠ Availability. Available = up. Reliable = correct. You need BOTH.</div>
+          <div class="rule"><span class="num">02</span> MTBF measures how often failures happen. MTTR measures how fast you recover. Reducing MTTR often wins more.</div>
+          <div class="rule"><span class="num">03</span> The most dangerous bugs don't crash the system — they silently return wrong data. Add data correctness metrics.</div>
+          <div class="rule"><span class="num">04</span> Circuit Breaker: CLOSED → OPEN (fail fast) → HALF-OPEN (probe). Prevents one slow service from cascading.</div>
+          <div class="rule"><span class="num">05</span> Graceful degradation: 4 levels — Full → Partial → Core Only → Emergency. Define each level upfront.</div>
+          <div class="rule"><span class="num">06</span> Idempotency keys = safe retries. POST + unique key = no duplicate charges. Stripe requires them. So should you.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 04 LATENCY, THROUGHPUT & BANDWIDTH -->
+  <!-- ============================================================ -->
+  <section id="latency">
+    <h2><span class="icon">⚡</span> Latency, Throughput &amp; Bandwidth <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Three distinct metrics — they measure delay, volume, and capacity independently.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Measures</th><th>Unit</th><th>Analogy</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Latency</strong></td><td>DELAY — time for one request to travel and return</td><td>ms</td><td>Time for ONE car to travel A→B</td></tr>
+          <tr><td><strong>Throughput</strong></td><td>VOLUME — work completed per unit of time</td><td>RPS / TPS / MB/s</td><td>Cars passing through per hour</td></tr>
+          <tr><td><strong>Bandwidth</strong></td><td>CAPACITY — max rate data CAN be transferred</td><td>bps, Mbps, Gbps</td><td>Number of lanes available</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card warn">
+      <div class="card-label">Key Insight</div>
+      These move INDEPENDENTLY. High bandwidth ≠ low latency. 4-lane highway with an accident: high bandwidth, low throughput, high latency.
+    </div>
+
+    <h3>Latency — Always Use Percentiles, NOT Average</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Meaning</th><th>Why It Matters</th></tr></thead>
+        <tbody>
+          <tr><td><strong>p50 (median)</strong></td><td>50% of requests are faster</td><td>"Typical" user experience</td></tr>
+          <tr><td><strong>p95</strong></td><td>95% of requests are faster</td><td>Catches most slow outliers. Good SLA target.</td></tr>
+          <tr><td><strong>p99</strong></td><td>99% of requests are faster</td><td>1 in 100 users. Critical for high-traffic systems.</td></tr>
+          <tr><td><strong>p99.9</strong></td><td>99.9% of requests are faster</td><td>1 in 1,000 users. SDE II interviews ask about this.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card danger">
+      <div class="card-label">Trap</div>
+      10ms average with p99 of 500ms means 1% of users experience terrible performance. <strong>Average HIDES outliers.</strong> Always quote percentiles.
+    </div>
+
+    <h3>Latency Components</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>What Causes It</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Propagation delay</td><td>Speed of signal through medium (~200,000 km/s in fiber)</td><td>Cross-Atlantic (6,000 km) = ~30ms min</td></tr>
+          <tr><td>Transmission delay</td><td>Time to push bits onto wire. Depends on packet size + bandwidth.</td><td>Large file on slow link</td></tr>
+          <tr><td>Processing delay</td><td>Time for routers, LBs, servers to process packets</td><td>Complex query = high processing time</td></tr>
+          <tr><td>Queuing delay</td><td>Time waiting in buffers when components are busy</td><td>Spiky traffic causes queue buildup</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Throughput Formulas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>System Type</th><th>Formula</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Single-threaded</td><td>Throughput = 1 / Latency</td><td>10ms per request = 100 RPS max</td></tr>
+          <tr><td>Multi-threaded</td><td>Throughput = Threads / Latency</td><td>100 threads, 10ms = 10,000 RPS max</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>When Each Metric Matters Most</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scenario</th><th>Latency?</th><th>Throughput?</th><th>Bandwidth?</th></tr></thead>
+        <tbody>
+          <tr><td>Real-time chat</td><td>✅ YES — sub-100ms</td><td>Medium</td><td>Low</td></tr>
+          <tr><td>Video streaming</td><td>Medium</td><td>Medium</td><td>✅ YES — HD needs 25+ Mbps</td></tr>
+          <tr><td>High-freq trading</td><td>✅ YES — microseconds</td><td>✅ YES — max trades/sec</td><td>Low</td></tr>
+          <tr><td>REST API / web server</td><td>✅ YES — user response time</td><td>✅ YES — RPS capacity</td><td>Low</td></tr>
+          <tr><td>DB replication</td><td>Low</td><td>✅ YES — keep up with writes</td><td>✅ YES — large payloads</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Latency = delay (ms). Throughput = volume (RPS). Bandwidth = capacity (Gbps). They measure DIFFERENT things.</div>
+          <div class="rule"><span class="num">02</span> Always quote p99, not average. Average hides outliers. p99 shows worst-case 1% of users.</div>
+          <div class="rule"><span class="num">03</span> Throughput can NEVER exceed bandwidth. But throughput is almost always lower due to overhead and contention.</div>
+          <div class="rule"><span class="num">04</span> Bottleneck law: system speed = slowest component. Find and fix the bottleneck first. Everything else is noise.</div>
+          <div class="rule"><span class="num">05</span> BDP = Bandwidth × RTT. If TCP window &lt; BDP, you waste bandwidth on long-distance transfers.</div>
+          <div class="rule"><span class="num">06</span> Single-threaded throughput = 1 / Latency. Multi-threaded = Threads / Latency. Know these formulas.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 05 SPOF -->
+  <!-- ============================================================ -->
+  <section id="spof">
+    <h2><span class="icon">🚨</span> Single Point of Failure (SPOF) <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Any component whose failure brings down the entire system. Design so failures don't cascade.</p>
+
+    <h3>Common SPOFs in a Typical System</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>SPOF?</th><th>Impact If It Fails</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Load Balancer</td><td><span class="badge red">YES ✔</span></td><td>All traffic stops. Clients can't reach any server.</td><td>Standby LB with virtual IP / cloud-managed LB</td></tr>
+          <tr><td>Database</td><td><span class="badge red">YES ✔</span></td><td>Data unavailable. Full downtime + potential data loss.</td><td>Replication + automatic failover (Patroni, MHA)</td></tr>
+          <tr><td>Cache Server</td><td><span class="badge yellow">PARTIAL</span></td><td>Doesn't crash system, but DB gets hammered. Severe slowdown.</td><td>Redis Cluster / consistent hashing across nodes</td></tr>
+          <tr><td>App Server (×2)</td><td><span class="badge green">NO ✖</span></td><td>Other server absorbs traffic. LB reroutes automatically.</td><td>Already redundant — maintain ≥2 instances</td></tr>
+          <tr><td>DNS</td><td><span class="badge red">YES ✔</span></td><td>Name resolution fails. Entire system unreachable by domain.</td><td>Multiple DNS providers + Anycast routing</td></tr>
+          <tr><td>Network Link</td><td><span class="badge red">YES ✔</span></td><td>Network partition isolates entire service.</td><td>Multiple network paths + redundant switches</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>SPOF Elimination Checklist</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Check</th><th>Ask This</th><th>If NO → Action Needed</th></tr></thead>
+        <tbody>
+          <tr><td>☐</td><td>Do all entry points (DNS, LB) have redundant instances?</td><td>Add standby LB + multiple DNS providers</td></tr>
+          <tr><td>☐</td><td>Is the database replicated with auto-failover configured?</td><td>Set up primary + replica + Patroni/MHA</td></tr>
+          <tr><td>☐</td><td>Can the app tier scale horizontally and handle node loss?</td><td>Ensure stateless design + auto-scaling group</td></tr>
+          <tr><td>☐</td><td>Is the cache clustered (not a single Redis node)?</td><td>Deploy Redis Cluster or use ElastiCache</td></tr>
+          <tr><td>☐</td><td>Are services deployed across ≥2 availability zones?</td><td>Multi-AZ deployment in cloud config</td></tr>
+          <tr><td>☐</td><td>Is Chaos Testing part of your process?</td><td>Add Chaos Monkey or equivalent to CI/CD pipeline</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card info">
+      <div class="card-label">Chaos Engineering</div>
+      Netflix's Chaos Monkey randomly kills production instances. If it hurts, that component was a SPOF. Fix it before it fails for real.
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 5 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> SPOF = any component whose failure brings down the entire system. 1 instance = 1 SPOF.</div>
+          <div class="rule"><span class="num">02</span> Identification method: Map → Dependency analysis → What-if assessment → Chaos test.</div>
+          <div class="rule"><span class="num">03</span> Cache failure is NOT a true SPOF — it degrades performance but doesn't crash the system.</div>
+          <div class="rule"><span class="num">04</span> The load balancer itself can be a SPOF. Always add a standby LB or use a cloud-managed one.</div>
+          <div class="rule"><span class="num">05</span> Geographic distribution (CDN + Multi-Region + AZs) is the final line of defense against SPOFs.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 06 LOAD BALANCER -->
+  <!-- ============================================================ -->
+  <section id="load-balancer">
+    <h2><span class="icon">⚖️</span> Load Balancer <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Single entry point that distributes incoming traffic across multiple servers. No single server overwhelmed, failures transparent to users.</p>
+
+    <h3>Layer 4 vs Layer 7</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Layer 4 (Transport)</th><th>Layer 7 (Application)</th></tr></thead>
+        <tbody>
+          <tr><td>Operates at</td><td>TCP / UDP level</td><td>HTTP / HTTPS / WebSocket level</td></tr>
+          <tr><td>Can see</td><td>IP address, port, protocol</td><td>URL, headers, cookies, method, body</td></tr>
+          <tr><td>Routing basis</td><td>IP + port only</td><td>Content-aware: URL path, host, header</td></tr>
+          <tr><td>Performance</td><td>Faster — no packet inspection</td><td>Slightly slower — deep packet inspection</td></tr>
+          <tr><td>SSL termination</td><td>Cannot terminate SSL</td><td>Can terminate SSL, inspect &amp; re-encrypt</td></tr>
+          <tr><td>Examples</td><td>AWS NLB, HAProxy TCP mode</td><td>AWS ALB, Nginx, Traefik, Envoy</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card info"><div class="card-label">Rule</div>Choose L7 for HTTP microservices (path-based routing, auth, SSL). Choose L4 for raw performance or non-HTTP protocols.</div>
+
+    <h3>Load Balancing Algorithms</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Algorithm</th><th>How It Works</th><th>Best For</th><th>Watch Out For</th></tr></thead>
+        <tbody>
+          <tr><td>Round Robin</td><td>Requests sent to each server in order, cycling</td><td>Stateless, equal-spec servers</td><td>Ignores server load</td></tr>
+          <tr><td>Weighted Round Robin</td><td>Proportional share based on weights</td><td>Mixed server specs</td><td>Needs manual weight tuning</td></tr>
+          <tr><td>Least Connections</td><td>Route to server with fewest active connections</td><td>Long-lived connections (WebSocket)</td><td>Needs connection tracking</td></tr>
+          <tr><td>Least Response Time</td><td>Route to server with lowest avg response time</td><td>Latency-sensitive APIs</td><td>Overhead of timing each server</td></tr>
+          <tr><td>IP Hash</td><td>hash(client IP) % N → same IP always same server</td><td>Sticky sessions without session store</td><td>Uneven if few client IPs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Health Check Parameters</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Typical Value</th><th>What It Controls</th></tr></thead>
+        <tbody>
+          <tr><td>Interval</td><td>5–30 seconds</td><td>How often the LB pings each server</td></tr>
+          <tr><td>Timeout</td><td>2–5 seconds</td><td>Max wait for response before marking failed</td></tr>
+          <tr><td>Healthy threshold</td><td>2–3 successes</td><td>Consecutive passes before marking server healthy</td></tr>
+          <tr><td>Unhealthy threshold</td><td>2–3 failures</td><td>Consecutive fails before removing from rotation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Common Load Balancers in Production</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>LB</th><th>Type</th><th>Best For</th><th>Key Feature</th></tr></thead>
+        <tbody>
+          <tr><td>AWS ALB</td><td>L7 (managed)</td><td>HTTP microservices, path/host routing</td><td>Native integration with ECS, EKS, Lambda</td></tr>
+          <tr><td>AWS NLB</td><td>L4 (managed)</td><td>Ultra-low latency, static IP, TCP/UDP</td><td>Millions of RPS, preserve client IP</td></tr>
+          <tr><td>Nginx</td><td>L4 + L7</td><td>Web serving + reverse proxy + LB</td><td>Highly configurable, widely supported</td></tr>
+          <tr><td>HAProxy</td><td>L4 + L7</td><td>High-performance on-prem TCP/HTTP LB</td><td>Best-in-class performance metrics</td></tr>
+          <tr><td>Envoy</td><td>L7</td><td>Service mesh, gRPC, microservices</td><td>Dynamic config via xDS API (used in Istio)</td></tr>
+          <tr><td>Traefik</td><td>L7</td><td>Docker/Kubernetes native auto-discovery</td><td>Auto-configures from container labels</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> LB = single entry point. Distributes traffic, hides failures, enables horizontal scaling.</div>
+          <div class="rule"><span class="num">02</span> L4 sees IP+port only. L7 sees URL/headers/cookies — enables content-aware routing. Default to L7 for HTTP.</div>
+          <div class="rule"><span class="num">03</span> Least Connections &gt; Round Robin for long-lived connections (WebSocket, streaming).</div>
+          <div class="rule"><span class="num">04</span> The LB itself can be a SPOF. Use cloud-managed (AWS ALB) or Active-Passive with VIP on-prem.</div>
+          <div class="rule"><span class="num">05</span> Health checks: interval=5s, timeout=3s, unhealthy threshold=2 fails, healthy threshold=2 passes.</div>
+          <div class="rule"><span class="num">06</span> Sticky sessions = server stores session locally. Avoid for new systems — use Redis for shared session state.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 07 CONSISTENT HASHING -->
+  <!-- ============================================================ -->
+  <section id="consistent-hashing">
+    <h2><span class="icon">🔄</span> Consistent Hashing <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">When servers are added or removed, only k/n keys are reassigned (k = total keys, n = total nodes). Traditional hashing remaps almost everything.</p>
+
+    <div class="card danger">
+      <div class="card-label">Problem with hash(key) % N</div>
+      Add 1 server: N becomes N+1 → almost EVERY key maps to a different server. Adding just 1 server to a 3-server cluster forces ~75% of keys to remap. At 10,000 RPS this is catastrophic.
+    </div>
+
+    <h3>How It Works — 3 Steps</h3>
+    <div class="flow">
+      <div class="flow-step">1. Hash Ring (0 to 2³²−1)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">2. Clockwise Lookup Rule</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">3. Only 1/N keys move on change</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Traditional hash(key) % N</th><th>Consistent Hashing</th></tr></thead>
+        <tbody>
+          <tr><td>Keys remapped on add</td><td>~(N-1)/N — catastrophic</td><td>Only 1/N — minimal</td></tr>
+          <tr><td>Keys remapped on remove</td><td>~(N-1)/N — catastrophic</td><td>Only 1/N — minimal</td></tr>
+          <tr><td>Load distribution</td><td>Perfectly even (when N is stable)</td><td>Uneven without virtual nodes; even with VNodes</td></tr>
+          <tr><td>Dynamic scaling</td><td>Extremely disruptive</td><td>Designed for dynamic environments</td></tr>
+          <tr><td>Used in production</td><td>Static, fixed-size clusters only</td><td>Cassandra, DynamoDB, Redis Cluster</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Virtual Nodes — Solving Uneven Distribution</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>Without Virtual Nodes</h4>
+        <ul>
+          <li>Each server = 1 ring position</li>
+          <li>Uneven distribution: one server may handle 60% of keys</li>
+          <li>If S1 fails, ALL its keys pile onto nearest neighbour</li>
+          <li>Hot spots common on small clusters</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>With Virtual Nodes</h4>
+        <ul>
+          <li>Each server = 100–200 ring positions</li>
+          <li>Even distribution: each server handles ~1/N of keys</li>
+          <li>If S1 fails, keys spread evenly across all remaining servers</li>
+          <li>Used by Cassandra, DynamoDB, Redis Cluster</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Java Implementation — Core Logic</h3>
+    <pre><code>// TreeMap keeps positions SORTED — core data structure
+TreeMap&lt;Long, String&gt; ring = new TreeMap&lt;&gt;();
+
+// addServer — creates 150 positions per server
+void addServer(String server) {
+    for (int i = 0; i &lt; virtualNodes; i++) {
+        long pos = hash(server + "#" + i);
+        ring.put(pos, server); // O(log N)
+    }
+}
+
+// getServer — clockwise lookup in O(log N)
+String getServer(String key) {
+    long pos = hash(key);
+    Map.Entry&lt;Long,String&gt; e = ring.ceilingEntry(pos); // next clockwise
+    if (e == null) e = ring.firstEntry(); // wrap around
+    return e.getValue();
+}</code></pre>
+
+    <h3>Production Usage</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>System</th><th>How They Use It</th><th>Key Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Cassandra</td><td>Partitions data across nodes via token range on ring</td><td>Murmur3 hash function. VNodes enabled by default.</td></tr>
+          <tr><td>DynamoDB</td><td>Virtual nodes with automatic rebalancing</td><td>Popularised via the Dynamo paper (2007).</td></tr>
+          <tr><td>Redis Cluster</td><td>16,384 fixed hash slots distributed across nodes</td><td>Slot = hash(key) % 16384. Slots are virtual nodes.</td></tr>
+          <tr><td>Memcached</td><td>Client-side consistent hashing to pick cache node</td><td>libmemcached implements this in the client library.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Problem: hash(key) % N remaps ~(N-1)/N keys when N changes. Catastrophic for caches and sessions.</div>
+          <div class="rule"><span class="num">02</span> Solution: ring + clockwise walk. Both servers AND keys hash onto 0–2³²−1. Walk clockwise to find owner.</div>
+          <div class="rule"><span class="num">03</span> Adding 1 server: only keys between previous server and new server move. All others unchanged.</div>
+          <div class="rule"><span class="num">04</span> Virtual nodes: each server = 100–200 ring positions. Prevents hot spots. Spreads failed node's keys evenly.</div>
+          <div class="rule"><span class="num">05</span> TreeMap is the key data structure. ceilingEntry(hash) = O(log N) clockwise walk. Wrap on null.</div>
+          <div class="rule"><span class="num">06</span> DynamoDB paper (2007) popularised this. Cassandra, Redis Cluster, Memcached all use it today.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 08 STATEFUL vs STATELESS -->
+  <!-- ============================================================ -->
+  <section id="stateful-stateless">
+    <h2><span class="icon">🔀</span> Stateful vs Stateless Architecture <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">State = any data that persists across requests. The choice affects scalability, performance, complexity, and cost.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Stateful</th><th>Stateless</th></tr></thead>
+        <tbody>
+          <tr><td>Server memory</td><td>Stores session data per user</td><td>No user data stored on server</td></tr>
+          <tr><td>Scalability</td><td>Harder — sessions must follow the user</td><td>Easy — add servers freely, no sticky routing</td></tr>
+          <tr><td>Fault tolerance</td><td>Session lost if server fails (unless Redis)</td><td>Server failure transparent to user</td></tr>
+          <tr><td>Auth mechanism</td><td>Server-side session + session ID cookie</td><td>JWT / OAuth token in Authorization header</td></tr>
+          <tr><td>CDN compatibility</td><td>Harder — responses are user-specific</td><td>Easy — responses can be cached by CDN</td></tr>
+          <tr><td>Horizontal scaling</td><td>Complex (sticky sessions or shared store)</td><td>Trivial — any server handles any request</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Stateful Patterns</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>Sticky Sessions (fragile ⚠)</h4>
+        <ul>
+          <li>LB routes client A to Server A — always</li>
+          <li>Session data stored in Server A's memory only</li>
+          <li>Server A fails → session LOST, user re-logs in</li>
+          <li>Cannot easily redistribute traffic — load imbalance</li>
+          <li>Use only for legacy apps you cannot refactor</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>Centralized Session Store (Redis) ✅</h4>
+        <ul>
+          <li>Session data stored in shared Redis</li>
+          <li>Any server can handle any request — no sticky routing</li>
+          <li>Server fails → session survives in Redis</li>
+          <li>Trade-off: network hop to Redis + Redis must be HA</li>
+          <li>This is the RIGHT pattern</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Stateless: JWT Token Flow</h3>
+    <div class="flow">
+      <div class="flow-step">Client logs in</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Server issues signed JWT</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Every request: Authorization: Bearer &lt;token&gt;</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Server validates signature — NO DB lookup</div>
+    </div>
+
+    <h3>Hybrid Approach — Best of Both Worlds</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>What It Does</th><th>Real Example</th></tr></thead>
+        <tbody>
+          <tr><td>Stateless API servers</td><td>Handle requests independently with JWT. Scale horizontally.</td><td>Netflix microservices (auth, billing, search)</td></tr>
+          <tr><td>Redis (stateful data)</td><td>Stores sessions, cache, user preferences. Shared across APIs.</td><td>Netflix watch history, recommendations</td></tr>
+          <tr><td>PostgreSQL (stateful data)</td><td>Persistent user data, orders. ACID transactions.</td><td>Amazon order history, payment records</td></tr>
+          <tr><td>CDN (stateless caching)</td><td>Caches stateless API responses. Serves static content.</td><td>Netflix video delivery, image CDN</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Stateful = server remembers you. Stateless = server treats every request as brand new.</div>
+          <div class="rule"><span class="num">02</span> Sticky sessions are fragile — if the server dies, the session dies. Use centralized Redis store instead.</div>
+          <div class="rule"><span class="num">03</span> JWT = self-contained token. Server validates signature without any DB lookup. Pure computation.</div>
+          <div class="rule"><span class="num">04</span> Stateless = easy horizontal scaling. Any server handles any request. No routing constraints.</div>
+          <div class="rule"><span class="num">05</span> JWT cannot be easily revoked before expiry. Use short TTL (15 min) + refresh tokens for sensitive systems.</div>
+          <div class="rule"><span class="num">06</span> Production systems are usually hybrid: stateless APIs + stateful Redis/DB for sessions and personalization.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 09 IDEMPOTENCY -->
+  <!-- ============================================================ -->
+  <section id="idempotency">
+    <h2><span class="icon">🔁</span> Idempotency <span class="section-tag">Reliability</span></h2>
+    <p class="section-desc">Executing the same operation multiple times produces the same result as executing it once. Critical for safe retries in distributed systems.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Idempotent</th><th>NOT Idempotent</th></tr></thead>
+        <tbody>
+          <tr><td>user.status = 'active' (SET — same final state always)</td><td>user.login_count += 1 (grows with every call)</td></tr>
+          <tr><td>DELETE /items/123 (delete twice = still deleted)</td><td>POST /orders (new resource each call)</td></tr>
+          <tr><td>PUT /users/45 same payload (same result every time)</td><td>balance -= amount (decrements each call)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>HTTP Methods — Idempotent vs Non-Idempotent</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Idempotent</th><th>Safe</th><th>Practical Rule</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td><span class="badge green">YES</span></td><td><span class="badge green">YES</span></td><td>Never has side effects. Always safe to retry freely.</td></tr>
+          <tr><td>PUT</td><td><span class="badge green">YES</span></td><td><span class="badge red">NO</span></td><td>Full resource replace. PUT twice = same user data. Safe to retry.</td></tr>
+          <tr><td>DELETE</td><td><span class="badge green">YES</span></td><td><span class="badge red">NO</span></td><td>Delete twice = same result (gone). Return 200 or 404, both OK.</td></tr>
+          <tr><td>POST</td><td><span class="badge red">NO</span></td><td><span class="badge red">NO</span></td><td>Creates NEW resource each call. Add idempotency key header to make it safe.</td></tr>
+          <tr><td>PATCH</td><td><span class="badge red">NO</span></td><td><span class="badge red">NO</span></td><td>Usually non-idempotent (append/increment). Design carefully or add key.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Idempotency Key — Server-Side Flow</h3>
+    <div class="flow">
+      <div class="flow-step">Client sends UUID key</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Check store (Redis/DB)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">If EXISTS → return cached</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">If NEW → execute + store + return</div>
+    </div>
+
+    <h3>4 Strategies to Implement Idempotency</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>How It Works</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td>Unique Request ID (Idempotency Key)</td><td>Client sends UUID with request. Server checks store before executing. Return cached result on duplicate.</td><td>Payments, order creation, any POST</td></tr>
+          <tr><td>Upsert (INSERT … ON CONFLICT)</td><td>Database-level idempotency. If record exists, update. If not, insert. Single atomic operation.</td><td>Inventory sync, user creation, config</td></tr>
+          <tr><td>Messaging Deduplication</td><td>Store processed messageIds in a set. Skip if already processed.</td><td>Event-driven systems, message queues</td></tr>
+          <tr><td>Conditional Writes (Versioning)</td><td>Use optimistic concurrency: WHERE version=X. Only update if version hasn't changed.</td><td>Concurrent updates, distributed DB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code>// Strategy 1 — Idempotency Key (Java)
+String key = request.getHeader("Idempotency-Key");
+if (idempotencyStore.exists(key)) {
+    return idempotencyStore.getResult(key); // return cached
+}
+Response result = executeOperation(request);
+idempotencyStore.save(key, result, TTL_24H); // store result
+return result;</code></pre>
+
+    <pre><code>-- Strategy 2 — Database Upsert (SQL)
+INSERT INTO inventory (item_id, stock)
+VALUES (:item_id, :new_stock)
+ON CONFLICT (item_id)
+DO UPDATE SET stock = inventory.stock + :new_stock;
+-- Same statement run twice = idempotent result</code></pre>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Idempotent = same result regardless of how many times called. SET is idempotent. INCREMENT is not.</div>
+          <div class="rule"><span class="num">02</span> GET, PUT, DELETE, HEAD are idempotent. POST and PATCH are NOT — add idempotency key header to make them safe.</div>
+          <div class="rule"><span class="num">03</span> Idempotency key flow: check store → if exists return cache → if not execute + store + return.</div>
+          <div class="rule"><span class="num">04</span> Stripe/PayPal REQUIRE idempotency keys for all payment APIs. Network timeout ≠ retry freely without key.</div>
+          <div class="rule"><span class="num">05</span> 4 strategies: Unique request ID, DB Upsert (ON CONFLICT), Message deduplication, Conditional writes.</div>
+          <div class="rule"><span class="num">06</span> TTL for keys: 24hr for payments, 7 days for orders. Store key + result atomically to handle partial failures.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 10 DISTRIBUTED TRANSACTIONS -->
+  <!-- ============================================================ -->
+  <section id="distributed-transactions">
+    <h2><span class="icon">🔗</span> Distributed Transactions <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Ensure atomicity across multiple services or databases. No single ROLLBACK across multiple DBs — each service has its own DB.</p>
+
+    <h3>Two-Phase Commit (2PC)</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>Phase 1: PREPARE</h4>
+        <ul>
+          <li>Coordinator sends PREPARE to all participants</li>
+          <li>Each participant writes intent to WAL, locks resources, votes YES/NO</li>
+          <li>Any single NO vote → coordinator sends ROLLBACK to all</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>Phase 2: COMMIT</h4>
+        <ul>
+          <li>All voted YES → coordinator sends COMMIT</li>
+          <li>All participants commit, release locks, send ACK</li>
+          <li>Coordinator marks transaction complete on receiving all ACKs</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card danger"><div class="card-label">Key Insight</div>2PC is suitable for tightly coupled systems (same DC, reliable network). <strong>Avoid for microservices — use SAGA instead.</strong> BLOCKING: coordinator crash = all locked forever.</div>
+
+    <h3>SAGA Pattern</h3>
+    <p style="margin-bottom:12px">SAGA breaks a distributed transaction into a sequence of local transactions. On failure, compensating transactions undo previous steps.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Choreography</th><th>Orchestration</th></tr></thead>
+        <tbody>
+          <tr><td>How it works</td><td>Services react to events. Each publishes the next event.</td><td>Central saga orchestrator sends commands to each service.</td></tr>
+          <tr><td>Coupling</td><td>Loose — services don't know each other</td><td>Tighter — orchestrator knows the full flow</td></tr>
+          <tr><td>Visibility</td><td>Hard to see overall flow across events</td><td>Easy — flow is explicit in orchestrator code</td></tr>
+          <tr><td>Failure handling</td><td>Each service listens for failure events, compensates independently</td><td>Orchestrator detects failure, sends compensate() command</td></tr>
+          <tr><td>Tools</td><td>Kafka events, AWS EventBridge</td><td>Temporal, Conductor, AWS Step Functions</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card warn"><div class="card-label">Important</div>Compensating transactions are <strong>NOT the same as a database ROLLBACK</strong>. They are new forward transactions that undo the effect. They must be idempotent.</div>
+
+    <h3>Outbox Pattern — Solving Dual-Write</h3>
+    <div class="flow">
+      <div class="flow-step">Write domain table + outbox table in ONE transaction</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Message Relay reads outbox</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Publish to broker</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Mark sent=true</div>
+    </div>
+
+    <pre><code>-- Step 1: Single atomic transaction
+BEGIN;
+INSERT INTO orders (id, item, status) VALUES ('ord-1', 'laptop', 'pending');
+INSERT INTO outbox (id, type, payload, sent)
+  VALUES ('evt-1', 'order.created', '{"orderId":"ord-1"}', false);
+COMMIT;
+
+-- Step 2: Relay publishes outbox events (Debezium or polling)
+-- Step 3: Mark sent after successful publish
+UPDATE outbox SET sent=true WHERE id='evt-1';</code></pre>
+
+    <h3>Pattern Comparison</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pattern</th><th>Consistency</th><th>Blocking?</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td>2PC</td><td>Strong (ACID)</td><td>YES</td><td>Legacy, XA, same DC</td></tr>
+          <tr><td>3PC</td><td>Strong</td><td>No</td><td>Rarely used in practice</td></tr>
+          <tr><td>SAGA Choreography</td><td>Eventual</td><td>No</td><td>Loose microservices</td></tr>
+          <tr><td>SAGA Orchestration</td><td>Eventual</td><td>No</td><td>Complex workflows</td></tr>
+          <tr><td>Outbox</td><td>Eventual</td><td>No</td><td>Event publishing, lost events prevention</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 6 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> Distributed transactions are hard because there's no single ROLLBACK across multiple DBs. Each service owns its data.</div>
+          <div class="rule"><span class="num">02</span> 2PC: Phase 1 = PREPARE (vote). Phase 2 = COMMIT. Strong consistency but BLOCKING if coordinator crashes.</div>
+          <div class="rule"><span class="num">03</span> 3PC adds PRE-COMMIT + timeout to unblock. Still complex, rarely used. Most teams skip straight to SAGA.</div>
+          <div class="rule"><span class="num">04</span> SAGA = sequence of local transactions + compensating transactions for rollback. Choreography (events) or Orchestration (commands).</div>
+          <div class="rule"><span class="num">05</span> Compensating transactions are NOT rollbacks — they are new forward transactions. Must be idempotent.</div>
+          <div class="rule"><span class="num">06</span> Outbox Pattern: write to domain table + outbox table in ONE transaction. Relay publishes events. Solves dual-write / lost events.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 11 MESSAGE QUEUE -->
+  <!-- ============================================================ -->
+  <section id="message-queue">
+    <h2><span class="icon">📨</span> Message Queue <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Asynchronous communication between services via a broker. Decouples producers from consumers.</p>
+
+    <h3>Core Components</h3>
+    <div class="badges">
+      <span class="badge blue">Producer</span>
+      <span class="badge blue">Consumer</span>
+      <span class="badge blue">Queue</span>
+      <span class="badge blue">Broker/Queue Manager</span>
+      <span class="badge blue">Message</span>
+      <span class="badge blue">Topic</span>
+      <span class="badge blue">Partition</span>
+      <span class="badge blue">Cluster</span>
+    </div>
+
+    <h3>How Message Queues Work</h3>
+    <div class="flow">
+      <div class="flow-step">1. Message Creation</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">2. Message Enqueue</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">3. Message Storage</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">4. Message Dequeue</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">5. Acknowledgment</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">6. Message Deletion</div>
+    </div>
+
+    <h3>Types of Message Queues</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Description</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td>Point-to-Point (P2P)</td><td>One message, one consumer processes it</td><td>Task distribution, order processing</td></tr>
+          <tr><td>Publish/Subscribe (Pub/Sub)</td><td>One message, ALL subscribers receive it</td><td>Event fan-out, notifications, analytics</td></tr>
+          <tr><td>Priority Queue</td><td>Higher priority messages processed first</td><td>Emergency alerts, premium user requests</td></tr>
+          <tr><td>Dead Letter Queue (DLQ)</td><td>Failed messages after N retries routed here</td><td>Error handling, debugging, replay</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Advantages</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>Key Benefits</h4>
+        <ul>
+          <li>Decoupling — producer/consumer independent</li>
+          <li>Asynchronous Processing — don't block the caller</li>
+          <li>Load Balancing — distribute work across consumers</li>
+          <li>Fault Tolerance — queue buffers on consumer failure</li>
+          <li>Scalability — scale consumers independently</li>
+          <li>Throttling — control consumption rate</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>Best Practices</h4>
+        <ul>
+          <li>Idempotency — handle duplicate delivery gracefully</li>
+          <li>Message Durability — persist messages to disk</li>
+          <li>Error Handling — retries + DLQ + alerting</li>
+          <li>Security — encrypt in transit and at rest</li>
+          <li>Monitoring — track throughput, queue length, consumer lag</li>
+          <li>Scalability — partition topics for parallelism</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 12 COMMUNICATION PATTERNS -->
+  <!-- ============================================================ -->
+  <section id="communication-patterns">
+    <h2><span class="icon">📡</span> Communication Patterns <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">How services talk to each other — synchronously, asynchronously, or in real-time.</p>
+
+    <h3>Overview</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pattern</th><th>Direction</th><th>Connection Type</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td>Long Polling</td><td>Client → Server (pulls)</td><td>HTTP request held open</td><td>Notifications (legacy)</td></tr>
+          <tr><td>WebSockets</td><td>Bidirectional</td><td>Persistent TCP</td><td>Chat, live collab, gaming</td></tr>
+          <tr><td>SSE</td><td>Server → Client (push)</td><td>HTTP stream (one-way)</td><td>Live feeds, stock prices</td></tr>
+          <tr><td>Webhooks</td><td>Server → Server (push)</td><td>HTTP POST on event</td><td>Payment events, CI/CD</td></tr>
+          <tr><td>WebRTC</td><td>Peer-to-Peer</td><td>UDP (direct, no server)</td><td>Video calls, P2P transfer</td></tr>
+          <tr><td>Message Queue</td><td>Async (producer/consumer)</td><td>Broker-mediated</td><td>Order processing, email</td></tr>
+          <tr><td>Pub/Sub</td><td>Async (1 → N broadcast)</td><td>Topic-based broker</td><td>Event fan-out, analytics</td></tr>
+          <tr><td>CDC</td><td>DB → stream (async)</td><td>Binlog/WAL capture</td><td>DB sync, cache invalidation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Real-Time Patterns Compared</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Long Polling</th><th>WebSockets</th><th>SSE</th></tr></thead>
+        <tbody>
+          <tr><td>Protocol</td><td>HTTP (hold open)</td><td>WS (TCP upgrade)</td><td>HTTP (text/event-stream)</td></tr>
+          <tr><td>Direction</td><td>Client pulls</td><td>Full-duplex (both ways)</td><td>Server pushes only</td></tr>
+          <tr><td>Overhead</td><td>High (many reconnects)</td><td>Low (persistent)</td><td>Low (one connection)</td></tr>
+          <tr><td>Latency</td><td>Medium (reconnect delay)</td><td>Very low</td><td>Low</td></tr>
+          <tr><td>Use cases</td><td>Notifications (legacy apps)</td><td>Chat, gaming, collab</td><td>Live feeds, dashboards</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card info"><div class="card-label">Rule of Thumb</div>WebSockets for bidirectional (chat, gaming). SSE for server-to-client only (live feeds). Both beat Long Polling for new systems.</div>
+
+    <h3>Synchronous vs Asynchronous</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Synchronous</th><th>Asynchronous</th></tr></thead>
+        <tbody>
+          <tr><td>Caller blocks?</td><td>YES — waits for full response</td><td>NO — returns immediately after enqueue</td></tr>
+          <tr><td>Coupling</td><td>Tight — both services must be up</td><td>Loose — producer/consumer independent</td></tr>
+          <tr><td>Failure impact</td><td>Downstream failure = caller fails</td><td>Queue buffers messages, consumer retries later</td></tr>
+          <tr><td>Use cases</td><td>User-facing reads, login, payment confirm</td><td>Email, notifications, image processing, analytics</td></tr>
+          <tr><td>Examples</td><td>REST API calls, gRPC, database queries</td><td>Kafka, SQS, RabbitMQ, Celery tasks</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Delivery Semantics</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Semantic</th><th>Guarantee</th><th>Risk</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge yellow">At-Most-Once</span></td><td>Delivered 0 or 1 times</td><td>Message may be LOST</td><td>Fast, idempotency not needed</td></tr>
+          <tr><td><span class="badge blue">At-Least-Once</span></td><td>Delivered 1+ times</td><td>DUPLICATES possible</td><td>Consumer must be idempotent</td></tr>
+          <tr><td><span class="badge green">Exactly-Once</span></td><td>Delivered exactly 1 time</td><td>None (hardest to achieve)</td><td>Kafka transactions / 2PC</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Pattern Selection Guide</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>If You Need…</th><th>Use This Pattern</th></tr></thead>
+        <tbody>
+          <tr><td>Real-time bidirectional updates (chat, collab)</td><td>WebSockets (Socket.io / native WS)</td></tr>
+          <tr><td>Server to client data stream (live dashboard)</td><td>Server-Sent Events (SSE)</td></tr>
+          <tr><td>Notified when 3rd party event fires</td><td>Webhooks (register callback URL)</td></tr>
+          <tr><td>Video/voice calls between browsers</td><td>WebRTC (with STUN/TURN for NAT)</td></tr>
+          <tr><td>Decouple services, absorb traffic spikes</td><td>Message Queue (Kafka / SQS / RabbitMQ)</td></tr>
+          <tr><td>Broadcast 1 event to many consumers</td><td>Pub/Sub (Kafka topics / AWS SNS)</td></tr>
+          <tr><td>Sync DB changes to search/cache without polling</td><td>CDC (Debezium + Kafka)</td></tr>
+          <tr><td>Never lose a failed message</td><td>Dead Letter Queue (DLQ)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 8 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> WS = bidirectional TCP. SSE = server-push HTTP. Long Polling = repeated HTTP requests. WS wins for chat/gaming.</div>
+          <div class="rule"><span class="num">02</span> Webhooks = 3rd party calls YOUR URL on event. No polling. Must validate signature + be idempotent.</div>
+          <div class="rule"><span class="num">03</span> WebRTC = peer-to-peer UDP. Signaling server for handshake only. Lowest latency for video/voice.</div>
+          <div class="rule"><span class="num">04</span> Async = producer returns immediately. Use for email, notifications, image resize — anything not in critical path.</div>
+          <div class="rule"><span class="num">05</span> Queue = 1 msg, 1 consumer. Pub/Sub = 1 msg, N subscribers. Know when to fan-out vs distribute work.</div>
+          <div class="rule"><span class="num">06</span> CDC = capture DB changes via binlog (Debezium) → stream to Kafka. No polling. Sync to search/cache in real-time.</div>
+          <div class="rule"><span class="num">07</span> At-Most-Once = fast, may lose. At-Least-Once = retry, may dup (needs idempotency). Exactly-Once = hardest.</div>
+          <div class="rule"><span class="num">08</span> Every queue needs a DLQ. Failed messages after N retries go there. Alert on DLQ. Build replay tooling.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 13 GEO-REDUNDANCY -->
+  <!-- ============================================================ -->
+  <section id="geo-redundancy">
+    <h2><span class="icon">🌍</span> Geo-Redundancy &amp; Database Replication <span class="section-tag">System Design</span></h2>
+    <p class="section-desc">Copies of your database running in multiple geographic regions so that if an entire region goes down, your system keeps running from another.</p>
+
+    <h3>Basic Replication Flow</h3>
+    <div class="flow">
+      <div class="flow-step">Write → Primary (US-East)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Change captured as WAL entry</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">WAL shipped to replicas</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Replica replays log (eventually matches)</div>
+    </div>
+
+    <h3>Synchronous vs Asynchronous Replication</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Synchronous</th><th>Asynchronous</th></tr></thead>
+        <tbody>
+          <tr><td>Client waits</td><td>For replica ACK before success</td><td>Gets success immediately; replica catches up in background</td></tr>
+          <tr><td>Data loss (RPO)</td><td>Zero (RPO = 0)</td><td>Risk of data loss if primary dies mid-lag</td></tr>
+          <tr><td>Latency</td><td>Higher (+100–200ms per write)</td><td>Low latency — fast client response</td></tr>
+          <tr><td>Use for</td><td>Banking, financial transactions, payments</td><td>Social media, e-commerce, content platforms</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>RTO vs RPO — The Two Key Metrics</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>RTO — Recovery Time Objective</h4>
+        <ul>
+          <li>Max acceptable downtime after a failure</li>
+          <li>Example target: recover in &lt; 30 seconds</li>
+          <li>Depends on election speed (Raft/Paxos)</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>RPO — Recovery Point Objective</h4>
+        <ul>
+          <li>Max acceptable data loss in time</li>
+          <li>Example target: can lose at most 5 seconds of writes</li>
+          <li>Sync replication → RPO = 0</li>
+          <li>Async replication → RPO = replication lag</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>How Major Databases Handle Geo-Redundancy</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Database</th><th>Approach</th><th>Consistency Model</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td>Streaming replication (sync or async)</td><td>Strong (sync) / Eventual (async)</td></tr>
+          <tr><td>MySQL</td><td>Binlog replication, Group Replication for multi-primary</td><td>Eventual by default</td></tr>
+          <tr><td>DynamoDB (AWS)</td><td>Global Tables — active-active multi-region, LWW</td><td>Eventual (Last Write Wins)</td></tr>
+          <tr><td>Cassandra</td><td>Multi-master by design, tunable consistency (QUORUM)</td><td>Tunable: eventual ↔ strong</td></tr>
+          <tr><td>CockroachDB</td><td>Distributed SQL, Raft consensus across regions</td><td>Strong consistency</td></tr>
+          <tr><td>Spanner (GCP)</td><td>TrueTime API for globally consistent timestamps</td><td>External consistency (strongest)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Amazon SDE II Interview Answer Framework</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Point</th><th>What to Say</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>State the goal</td><td>Geo-redundancy = surviving full regional failures with minimal data loss and downtime.</td></tr>
+          <tr><td>2</td><td>Explain mechanism</td><td>WAL + log shipping + replica replay cycle. Primary writes to log, log ships to replicas.</td></tr>
+          <tr><td>3</td><td>Call out trade-off</td><td>Sync = zero data loss but adds latency. Async = fast writes but risk of lag on failover.</td></tr>
+          <tr><td>4</td><td>Talk failover</td><td>Health check → Raft election → DNS cutover. Mention RTO / RPO targets explicitly.</td></tr>
+          <tr><td>5</td><td>Conflict resolution</td><td>If multi-primary: mention LWW, vector clocks, or CRDT depending on use case.</td></tr>
+          <tr><td>6</td><td>Map to AWS</td><td>DynamoDB Global Tables for active-active. RDS Multi-AZ + cross-region read replicas for single-primary.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card success"><div class="card-label">Pro Tip</div>Mapping to AWS (step 6) is what separates a good SDE II answer from a great one at Amazon.</div>
+
+    <details>
+      <div class="quick-recall">
+        <summary>⚡ Quick Recall — 5 Rules</summary>
+        <div class="quick-recall-body">
+          <div class="rule"><span class="num">01</span> WAL is the heartbeat of replication. Every DB uses it. Know it.</div>
+          <div class="rule"><span class="num">02</span> Sync = RPO 0 but slower. Async = faster but RPO = lag. Choose based on data criticality.</div>
+          <div class="rule"><span class="num">03</span> RTO and RPO are the two numbers your interviewer wants to hear. Always mention them.</div>
+          <div class="rule"><span class="num">04</span> Multi-primary needs conflict resolution. LWW is simplest but can lose data silently.</div>
+          <div class="rule"><span class="num">05</span> Always end with the AWS mapping: DynamoDB Global Tables or RDS cross-region replicas.</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ============================================================ -->
+  <!-- 14 AI ENGINEERING -->
+  <!-- ============================================================ -->
+  <section id="ai-engineering">
+    <h2><span class="icon">🤖</span> AI Engineering for Java <span class="section-tag">AI / System Design</span></h2>
+    <p class="section-desc">Key concepts for AI-powered Java applications — RAG pipelines, LangChain, vector databases, observability, and scaling.</p>
+
+    <h3>Core Stack Components</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>What It Does</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td>LangChain</td><td>Framework / Orchestrator for AI pipelines</td><td>LangChain4j (Java)</td></tr>
+          <tr><td>Vector Database</td><td>Stores text as embeddings for semantic search</td><td>Pinecone, Weaviate, ElasticSearch</td></tr>
+          <tr><td>LLM</td><td>Generates responses given a prompt + context</td><td>OpenAI GPT-4, Claude, Llama</td></tr>
+          <tr><td>Embedding Model</td><td>Converts text chunks into vector representations</td><td>OpenAI ada-002, sentence-transformers</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>RAG Pipeline — Retrieval Augmented Generation</h3>
+    <div class="flow">
+      <div class="flow-step">Embed docs</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Store in vector DB</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">User query</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Search (hybrid)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Build prompt</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">LLM → Response</div>
+    </div>
+
+    <h3>RAG vs Fine-Tuning</h3>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h4>✅ RAG (Preferred)</h4>
+        <ul>
+          <li>Real-time data — no retraining needed</li>
+          <li>Update knowledge by updating vector DB</li>
+          <li>Dynamic, up-to-date knowledge</li>
+          <li>Cheaper — no model retraining cost</li>
+          <li>Traceable — can cite source documents</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4>Fine-Tuning</h4>
+        <ul>
+          <li>Static knowledge baked into model weights</li>
+          <li>Expensive to update — must retrain</li>
+          <li>Good for style/format adaptation</li>
+          <li>Not ideal for factual/dynamic knowledge</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Reduce Hallucination</h3>
+    <div class="badges">
+      <span class="badge blue">Strict Prompt Design</span>
+      <span class="badge blue">Response Validation Layer</span>
+      <span class="badge blue">Confidence Scoring</span>
+      <span class="badge blue">Hybrid Search (keyword + semantic)</span>
+      <span class="badge blue">Increase K retrieved docs</span>
+      <span class="badge blue">Re-ranking Model</span>
+    </div>
+
+    <h3>Optimize Cost</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>Cache embeddings</td><td>Don't re-embed unchanged documents</td></tr>
+          <tr><td>Cache responses</td><td>Return cached results for identical queries</td></tr>
+          <tr><td>Smaller model</td><td>Use cheaper model for less complex tasks</td></tr>
+          <tr><td>Reduce prompt size</td><td>Limit tokens, summarize context aggressively</td></tr>
+          <tr><td>Batch processing</td><td>Process embeddings in bulk instead of one-by-one</td></tr>
+          <tr><td>Chunk large documents</td><td>Store embeddings per chunk, retrieve relevant chunks only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Scale the AI System</h3>
+    <div class="badges">
+      <span class="badge green">Stateless microservice</span>
+      <span class="badge green">Kafka for async processing</span>
+      <span class="badge green">Horizontal Scaling</span>
+      <span class="badge green">Vector DB Scaling</span>
+    </div>
+
+    <h3>AI Security</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concern</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>PII in prompts</td><td>Mask PII before sending to LLM; use private deployment</td></tr>
+          <tr><td>Prompt injection attacks</td><td>Validate/sanitize input; use secure prompt design</td></tr>
+          <tr><td>Data compliance</td><td>Encrypt at rest (REST) and in transit; data governance</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Akka Actor Model</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Advantage</th><th>Supervision Strategy</th></tr></thead>
+        <tbody>
+          <tr><td>No shared mutable state</td><td>Resume — ignore failure, continue</td></tr>
+          <tr><td>No locks — built-in concurrency control</td><td>Restart — recreate actor</td></tr>
+          <tr><td>Natural distributed</td><td>Stop — eliminate actor</td></tr>
+          <tr><td>Fault isolation + highly scalable</td><td>Escalate — pass failure upward</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card success">
+      <div class="card-label">Best Answer — RAG System Design</div>
+      Design a RAG-based system with clear separation of Ingestion, Embedding, Retrieval &amp; Generation layers. Use chunking to manage token limits → vector database for semantic search → validation layer to reduce hallucination → for scale, introduce Kafka &amp; caching → for enterprise, lean on data governance &amp; response accuracy.
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="margin-top:80px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;text-align:center;">
+    Amazon SDE II Interview Prep — Core Concepts | 14 Topics | System Design Cheat Sheets
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

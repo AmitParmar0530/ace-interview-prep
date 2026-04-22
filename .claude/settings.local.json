@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(python3.exe -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(py -3 -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(python -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(py -3 -c ' *)",
+      "Skill(claude-api)",
+      "Bash(py --version)",
+      "Bash(where python *)",
+      "Bash(where py *)",
+      "Bash(python -c ' *)",
+      "Read(//usr/**)",
+      "Read(//usr/local/**)",
+      "Bash(/c/Users/amitp/AppData/Local/Microsoft/WindowsApps/python -c ' *)",
+      "PowerShell(python --version)"
+    ]
+  }
+}

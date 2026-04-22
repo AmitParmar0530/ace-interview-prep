@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Amazon SDE II System Design Interview Prep — Phase-by-phase guide with frameworks, diagrams, and worked examples." />
+  <title>Amazon System Design Interview Prep</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ─── TOP NAV ─────────────────────────────────────────────────────────── -->
+<header class="topnav" role="banner">
+  <div class="topnav-inner">
+    <a href="../../index.html" class="back-home" aria-label="Back to hub">← Hub</a>
+    <span class="nav-logo">🏗️ System Design</span>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#phase1">Phase 1</a>
+      <a href="#phase2">Phase 2</a>
+      <a href="#phase3">Phase 3</a>
+      <a href="#phase4">Phase 4</a>
+      <a href="#phase5">Phase 5</a>
+      <a href="#cheatsheet">Cheat Sheet</a>
+      <a href="#template">Template</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">🌙</button>
+  </div>
+</header>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero" aria-label="Introduction">
+  <div class="hero-inner">
+    <div class="badge">Amazon SDE II Interview Prep</div>
+    <h1>System Design<br /><span class="gradient-text">Interview Framework</span></h1>
+    <p class="hero-subtitle">
+      A battle-tested, phase-by-phase playbook for cracking Amazon's system design rounds.
+      From clarifying requirements to defending your architecture under a bar-raiser.
+    </p>
+    <div class="hero-chips">
+      <span class="chip">5 Phases</span>
+      <span class="chip">Back-of-envelope math</span>
+      <span class="chip">Architecture patterns</span>
+      <span class="chip">DB selection matrix</span>
+      <span class="chip">Failure-mode framework</span>
+      <span class="chip">Bar Raiser impact lines</span>
+    </div>
+    <div class="hero-cta">
+      <a href="#phase1" class="btn-primary">Start Learning →</a>
+      <a href="#cheatsheet" class="btn-secondary">Daily Cheat Sheet</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PHASE OVERVIEW CARDS ─────────────────────────────────────────────── -->
+<section class="phases-overview" aria-label="Interview phases overview">
+  <div class="container">
+    <div class="phases-grid">
+      <a href="#phase1" class="phase-card">
+        <div class="phase-num">01</div>
+        <h3>Functional Requirements</h3>
+        <p>What are we building? Who uses it? What does the MVP do?</p>
+      </a>
+      <a href="#phase2" class="phase-card">
+        <div class="phase-num">02</div>
+        <h3>Capacity & NFRs</h3>
+        <p>Scale numbers, latency targets, and back-of-envelope math.</p>
+      </a>
+      <a href="#phase3" class="phase-card">
+        <div class="phase-num">03</div>
+        <h3>API Design</h3>
+        <p>Protocol choice, endpoint spec, and how it connects to your design.</p>
+      </a>
+      <a href="#phase4" class="phase-card">
+        <div class="phase-num">04</div>
+        <h3>High-Level Architecture</h3>
+        <p>Component toolkit, DB selection, sync vs async, worked diagram.</p>
+      </a>
+      <a href="#phase5" class="phase-card">
+        <div class="phase-num">05</div>
+        <h3>Deep Dive + Failures</h3>
+        <p>Schema design, consistency models, failure-mode framework, trade-off reasoning.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PHASE 1 ────────────────────────────────────────────────────────── -->
+<section id="phase1" class="section" aria-labelledby="phase1-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Phase 1</span>
+      <h2 id="phase1-title">Clarify Functional Requirements</h2>
+      <p class="section-desc">Before drawing a single box, spend 5–7 minutes clarifying what you're actually building. Misaligned requirements are the #1 reason interviews go sideways.</p>
+    </div>
+
+    <div class="question-group">
+      <h3 class="question-category">🔍 What are we actually building?</h3>
+      <div class="q-list">
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Define the core problem</strong>
+            <p>Can you tell me in one sentence what problem this system solves for the user?</p>
+          </div>
+        </div>
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Who are the users?</strong>
+            <p>Who uses this, and how? End users, internal services, admins, third parties? Do different users have different capabilities (e.g., write vs read-only)?</p>
+          </div>
+        </div>
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>What's the client?</strong>
+            <p>Browser, mobile app, another service, or all three?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-group">
+      <h3 class="question-category">🎯 What must the MVP do?</h3>
+      <div class="q-list">
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Core features</strong>
+            <p>What are the top 3–5 features you'd like the system to support?</p>
+          </div>
+        </div>
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Must-have vs nice-to-have</strong>
+            <p>If I had to ship something minimal, which features are absolutely required?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-group">
+      <h3 class="question-category">📦 What data flows in and out?</h3>
+      <div class="q-list">
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Input data</strong>
+            <p>What data does the user provide when they trigger the main action?</p>
+          </div>
+        </div>
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Output / response</strong>
+            <p>What does the system return? Sync response, async notification, both?</p>
+          </div>
+        </div>
+        <div class="q-item">
+          <div class="q-icon">?</div>
+          <div>
+            <strong>Read/write ratio</strong>
+            <p>What's the read-to-write ratio roughly? 10:1? 100:1?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">💡</div>
+      <div>
+        <strong>Summarize before moving on.</strong> Before leaving this phase, say:
+        <blockquote>"Okay, let me play back what I've got. We're designing an <em>X</em> for <em>Y</em> users. Core features are A, B, C. Scale is roughly Z. I'm going to design for the happy path first and come back to [edge case] at the end if we have time. Sounds right?"</blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PHASE 2 ────────────────────────────────────────────────────────── -->
+<section id="phase2" class="section section-alt" aria-labelledby="phase2-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Phase 2</span>
+      <h2 id="phase2-title">Capacity & Non-Functional Requirements</h2>
+      <p class="section-desc">Show you can do back-of-envelope math under pressure. The goal is a clear signal to the interviewer that you think at scale.</p>
+    </div>
+
+    <h3 class="subsection-title">Step 1 — Ask the right questions</h3>
+    <div class="nfr-grid">
+      <div class="nfr-card">
+        <div class="nfr-icon">📈</div>
+        <h4>Scale</h4>
+        <ul>
+          <li>"Roughly how many daily active users? 1M, 100M, 1B?"</li>
+          <li>"How many [events] per day or per second?"</li>
+          <li>"Global or region-specific?"</li>
+          <li>"Steady traffic or bursty? Black Friday peaks?"</li>
+        </ul>
+      </div>
+      <div class="nfr-card">
+        <div class="nfr-icon">⚡</div>
+        <h4>Latency</h4>
+        <ul>
+          <li>"What's acceptable P99 latency for the main operation?"</li>
+          <li>"User-facing (sub-second) or async workflow (seconds OK)?"</li>
+        </ul>
+      </div>
+      <div class="nfr-card">
+        <div class="nfr-icon">🟢</div>
+        <h4>Availability</h4>
+        <ul>
+          <li>"3 nines, 4 nines, or 5 nines?"</li>
+          <li>"Critical path for revenue, or brief outages OK?"</li>
+        </ul>
+      </div>
+      <div class="nfr-card">
+        <div class="nfr-icon">🔄</div>
+        <h4>Consistency</h4>
+        <ul>
+          <li>"Strong consistency or eventual consistency OK?"</li>
+          <li>"Must a user see their own write immediately?"</li>
+        </ul>
+      </div>
+      <div class="nfr-card">
+        <div class="nfr-icon">💾</div>
+        <h4>Durability & Retention</h4>
+        <ul>
+          <li>"Retain data forever, 90 days, or 7 years?"</li>
+          <li>"Is any data loss acceptable?"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div>
+        <strong>If they won't give you numbers, propose your own:</strong>
+        <blockquote>"Fine, let me propose numbers based on realistic Amazon-scale assumptions. I'll assume 100M DAU, 500M events/day, P99 under 200ms, four nines availability. Does that feel right, or should I adjust?"</blockquote>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Step 2 — Do the math on the whiteboard</h3>
+    <p class="step-intro">Users → Actions → QPS → Storage → Bandwidth</p>
+
+    <div class="math-blocks">
+      <div class="math-block">
+        <h4>A. Traffic (QPS)</h4>
+        <div class="code-block" data-label="Back-of-envelope">
+          <button class="copy-btn" aria-label="Copy code">Copy</button>
+          <pre><code>100M DAU × 5 actions/user/day = 500M actions/day
+500M / 86,400 sec         ≈ 5,800 writes/sec (avg)
+Read:write = 10:1         → 58,000 reads/sec (avg)
+Peak = 3× average         → ~175K reads/sec
+                            ~17K writes/sec (peak)</code></pre>
+        </div>
+      </div>
+      <div class="math-block">
+        <h4>B. Storage</h4>
+        <div class="code-block" data-label="Back-of-envelope">
+          <button class="copy-btn" aria-label="Copy code">Copy</button>
+          <pre><code>500M events/day × 1KB per event = 500 GB/day
+500 GB × 365 days          = ~180 TB/year
+5-year retention            = ~900 TB total
+With 3× replication         = ~2.7 PB</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">🧠</div>
+      <div>
+        <strong>Memorize these shortcuts — they save you on the spot:</strong>
+        <ul class="shortcut-list">
+          <li>1 day ≈ <strong>100,000 seconds</strong> (actually 86,400, round up)</li>
+          <li>1M / day ≈ <strong>12 per second</strong></li>
+          <li>1B / day ≈ <strong>12,000 per second</strong></li>
+          <li>Peak multiplier: <strong>2–3× average</strong> is a safe assumption</li>
+          <li>Record sizes: 1KB text, 100KB metadata, 1MB image, 10MB video</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">NFR Summary Table (example)</h3>
+    <div class="table-wrapper">
+      <table class="data-table" aria-label="Non-functional requirements summary">
+        <thead>
+          <tr><th>Dimension</th><th>Target</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Daily active users</td><td><span class="tag">100M</span></td></tr>
+          <tr><td>Peak QPS (read)</td><td><span class="tag">~175K</span></td></tr>
+          <tr><td>Peak QPS (write)</td><td><span class="tag">~17K</span></td></tr>
+          <tr><td>Storage (5yr, replicated)</td><td><span class="tag">~2.7PB</span></td></tr>
+          <tr><td>P99 latency</td><td><span class="tag tag-green">&lt; 200ms</span></td></tr>
+          <tr><td>Availability</td><td><span class="tag tag-green">99.99%</span></td></tr>
+          <tr><td>Consistency</td><td><span class="tag tag-yellow">Eventual (except order state)</span></td></tr>
+          <tr><td>Data retention</td><td><span class="tag">5 years</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">💡</div>
+      <div>
+        <strong>Connect the math to your design:</strong>
+        <p>"At 175K peak reads/sec with sub-200ms P99, a single relational DB won't cut it — I'll need a cache in front and a partitioned store. At 2.7PB I'm not fitting this in memory, so I'll need tiered storage. And because our spike is 3× average, I need to design for peak, not average."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PHASE 3 ────────────────────────────────────────────────────────── -->
+<section id="phase3" class="section" aria-labelledby="phase3-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Phase 3</span>
+      <h2 id="phase3-title">API Design</h2>
+      <p class="section-desc">Leave this phase with 3–5 core operations on the whiteboard — method, path, request, response, and semantics.</p>
+    </div>
+
+    <h3 class="subsection-title">Step 1 — Derive operations from functional requirements</h3>
+    <p>Go back to the feature list from Phase 1. For each feature, ask: <em>"What operation does the client need?"</em></p>
+
+    <div class="example-box">
+      <div class="example-label">Example</div>
+      <p>Functional requirement: <em>"Users can submit an order, track its status, and cancel it."</em></p>
+      <div class="op-list">
+        <div class="op-item"><span class="op-badge">POST</span> Submit order</div>
+        <div class="op-item"><span class="op-badge op-get">GET</span> Get order status</div>
+        <div class="op-item"><span class="op-badge op-delete">DELETE</span> Cancel order</div>
+        <div class="op-item"><span class="op-badge op-event">EVENT</span> Order status changed (internal)</div>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Step 2 — Choose the protocol</h3>
+    <div class="protocol-grid">
+      <div class="protocol-card">
+        <div class="protocol-name">REST / HTTPS</div>
+        <div class="protocol-use">Public / client-facing APIs</div>
+        <p>Safe default. Familiar, cacheable, easy to version, works through firewalls.</p>
+      </div>
+      <div class="protocol-card">
+        <div class="protocol-name">gRPC</div>
+        <div class="protocol-use">Internal service-to-service</div>
+        <p>Binary efficiency, streaming, strong contracts. Common inside Amazon's internal services.</p>
+      </div>
+      <div class="protocol-card">
+        <div class="protocol-name">GraphQL</div>
+        <div class="protocol-use">Wildly varying data needs</div>
+        <p>Only when over-fetching is a real problem (feed pages, product detail). Don't bring it up unless the problem calls for it.</p>
+      </div>
+      <div class="protocol-card">
+        <div class="protocol-name">WebSockets / SSE</div>
+        <div class="protocol-use">Real-time push</div>
+        <p>Chat, live order tracking, collaborative editing.</p>
+      </div>
+      <div class="protocol-card">
+        <div class="protocol-name">Async Events</div>
+        <div class="protocol-use">Kafka · SQS · EventBridge</div>
+        <p>Workflows where caller shouldn't wait: notifications, fulfillment, analytics, fan-out.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">⭐</div>
+      <div>
+        <strong>Senior move — mix protocols explicitly:</strong>
+        <blockquote>"I'll use REST for the submit endpoint because clients are varied, Kafka internally because we need durable fan-out and replay, and WebSockets to push to connected users."</blockquote>
+        <p>That one sentence is a bar-raiser signal.</p>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Step 3 — Write each endpoint</h3>
+    <div class="code-block" data-label="Endpoint Template">
+      <button class="copy-btn" aria-label="Copy code">Copy</button>
+      <pre><code>POST /v1/orders
+Body:    { items, shipping_address, payment_token, idempotency_key }
+Returns: { order_id, status, created_at }
+Status:  201 Created | 400 | 409 (duplicate) | 503</code></pre>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-icon">💬</div>
+      <div>
+        <strong>Invite feedback halfway through.</strong> After the first two endpoints, pause and ask: "Does the shape of this feel right, or should I adjust?" This catches misalignment early and shows you're collaborative rather than monologuing.
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">⭐</div>
+      <div>
+        <strong>The move that separates SDE II — connect APIs to architecture:</strong>
+        <blockquote>"Given the submit endpoint is async and returns immediately, the architecture on the write path is going to be a thin API layer that writes to a durable queue, with workers processing downstream. On the read path, the list endpoint is cacheable at the user level because preferences rarely change. Let me draw that out."</blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PHASE 4 ────────────────────────────────────────────────────────── -->
+<section id="phase4" class="section section-alt" aria-labelledby="phase4-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Phase 4</span>
+      <h2 id="phase4-title">High-Level Architecture</h2>
+      <p class="section-desc">Leave this phase with a diagram showing the end-to-end request path, async flows, data stores, and a one-line justification for every component.</p>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">📐</div>
+      <div>
+        <strong>The one rule that saves you:</strong>
+        <p>Draw in the order the data flows, not the order components come to mind. Start from the client. Follow one request end-to-end. Then layer in the second flow (read vs write, sync vs async).</p>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">The order that works</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span><div><strong>Client</strong><span>Mobile, web, other service</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">2</span><div><strong>Entry point</strong><span>CDN → Load Balancer → API Gateway</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">3</span><div><strong>Service layer</strong><span>Stateless app servers</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">4</span><div><strong>Cache</strong><span>If reads dominate</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">5</span><div><strong>Primary store</strong><span>Your database — pick with justification</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">6</span><div><strong>Async edge</strong><span>Queue or event stream for fan-out</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">7</span><div><strong>Workers / consumers</strong><span>For async work</span></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-num">8</span><div><strong>External deps + Observability</strong><span>Payment, email providers; metrics/logs/tracing</span></div></div>
+    </div>
+
+    <h3 class="subsection-title">Component Toolkit</h3>
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="true" aria-controls="comp-client">
+        Client Side & Entry Layer
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="comp-client" class="collapsible-body">
+        <div class="comp-list">
+          <div class="comp-item"><span class="comp-name">CDN (CloudFront)</span><p>Cache static content close to users. Use for anything immutable: images, videos, JS bundles.</p></div>
+          <div class="comp-item"><span class="comp-name">Load Balancer (ALB/NLB)</span><p>Distributes traffic, terminates TLS. Regional, highly available.</p></div>
+          <div class="comp-item"><span class="comp-name">API Gateway</span><p>Auth, rate limiting, request validation, routing. Often where idempotency dedup lives.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="comp-cache">
+        Caching
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="comp-cache" class="collapsible-body" hidden>
+        <div class="comp-list">
+          <div class="comp-item"><span class="comp-name">Redis / ElastiCache</span><p>Sub-millisecond lookups, session state, rate limit counters, hot data.</p></div>
+          <div class="comp-item"><span class="comp-name">Cache strategies</span><p><strong>Cache-aside</strong> is the safe default. Write-through for strong consistency. Write-back for write-heavy.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="comp-async">
+        Async / Eventing
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="comp-async" class="collapsible-body" hidden>
+        <div class="comp-list">
+          <div class="comp-item"><span class="comp-name">SQS</span><p>Simple queue, at-least-once delivery, good for decoupling. Use DLQ for failed messages.</p></div>
+          <div class="comp-item"><span class="comp-name">Kafka / MSK</span><p>Durable log, partitioned, replayable. Use when you need ordering per key, multiple consumers, or event sourcing.</p></div>
+          <div class="comp-item"><span class="comp-name">Kinesis</span><p>AWS-native streaming, similar to Kafka, better AWS integration.</p></div>
+          <div class="comp-item"><span class="comp-name">EventBridge / SNS</span><p>Pub/sub fan-out to many targets (Lambda, SQS, HTTP).</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="comp-compute">
+        Compute / Workers
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="comp-compute" class="collapsible-body" hidden>
+        <div class="comp-list">
+          <div class="comp-item"><span class="comp-name">ECS / EKS containers</span><p>Long-running consumers.</p></div>
+          <div class="comp-item"><span class="comp-name">Lambda</span><p>Event-driven short tasks, good for SNS/SQS triggers.</p></div>
+          <div class="comp-item"><span class="comp-name">Step Functions</span><p>Stateful workflows with retries and timeouts (payment flows, fulfillment sagas).</p></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Database Selection Matrix</h3>
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div><strong>Don't name-drop.</strong> Always follow with the access pattern that justifies your choice. "DynamoDB because it scales" is the tech name-drop Amazon interviewers hate.</div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table" aria-label="Database selection matrix">
+        <thead>
+          <tr><th>Need</th><th>Pick</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Simple key-value / key-sorted, massive scale, predictable access</td><td><span class="tag">DynamoDB</span></td><td>Single-digit ms at any scale, pay-per-request, built-in replication</td></tr>
+          <tr><td>Relational data, ACID transactions, complex joins</td><td><span class="tag">RDS / Aurora (PostgreSQL)</span></td><td>Strong consistency, mature tooling, joins are cheap</td></tr>
+          <tr><td>Time-series / append-heavy (metrics, events, telemetry)</td><td><span class="tag">Timestream / InfluxDB</span></td><td>Optimized for time-based retention and queries</td></tr>
+          <tr><td>Full-text search, fuzzy match, relevance ranking</td><td><span class="tag">OpenSearch / Elasticsearch</span></td><td>Inverted index, scoring, facets</td></tr>
+          <tr><td>Graph relationships (social, recommendation)</td><td><span class="tag">Neptune</span></td><td>Traversals are native, not N+1 joins</td></tr>
+          <tr><td>Blob storage (images, video, archives)</td><td><span class="tag">S3</span></td><td>Cheap, durable, practically infinite</td></tr>
+          <tr><td>Hot cache / session / counter</td><td><span class="tag">Redis / ElastiCache</span></td><td>In-memory, data structures, atomic ops</td></tr>
+          <tr><td>Analytics / OLAP</td><td><span class="tag">Redshift / Athena</span></td><td>Columnar, scan-heavy, not transactional</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">⭐</div>
+      <div>
+        <strong>The right way to name a database:</strong>
+        <blockquote>"DynamoDB, partition key = user_id, sort key = notification_id. The dominant access pattern is 'get notifications for this user, newest first,' which is a single partition query."</blockquote>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Sync vs Async — The Decision That Drives Your Diagram</h3>
+    <div class="sync-async-grid">
+      <div class="sync-card">
+        <h4>⚡ Synchronous Path</h4>
+        <p>Client waits for the result.</p>
+        <ul>
+          <li>Response needed immediately (login, search, item detail)</li>
+          <li>Work is fast (&lt;200ms)</li>
+          <li>Failure must be visible to the client</li>
+        </ul>
+      </div>
+      <div class="async-card">
+        <h4>📨 Asynchronous Path</h4>
+        <p>Client gets an acknowledgement; work happens later.</p>
+        <ul>
+          <li>Work takes too long in-request (send notification, generate report)</li>
+          <li>Need durability beyond a single service</li>
+          <li>Multiple downstream consumers need the same event</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Worked Example — Notification System</h3>
+    <div class="example-context">
+      <strong>Recap from Phases 1–3:</strong>
+      <ul>
+        <li>500M notifications/day, 17K/sec peak writes</li>
+        <li>10:1 read:write on status queries</li>
+        <li>Sub-second delivery for push; email SLA is minutes</li>
+        <li>P99 on submit &lt; 200ms, 99.99% availability</li>
+      </ul>
+    </div>
+
+    <div class="arch-diagram" role="img" aria-label="Notification system architecture diagram">
+      <div class="arch-title">Notification System Architecture</div>
+      <div class="arch-flow">
+        <div class="arch-section-label">Write Path</div>
+        <div class="arch-row">
+          <div class="arch-box arch-client">Internal Service<br/><small>Order, Promos, etc.</small></div>
+        </div>
+        <div class="arch-arrow-down">↓ HTTPS</div>
+        <div class="arch-row">
+          <div class="arch-box arch-gateway">API Gateway<br/><small>Auth · Rate limit · Idempotency dedup</small></div>
+        </div>
+        <div class="arch-arrow-down">↓</div>
+        <div class="arch-row">
+          <div class="arch-box arch-service">Notification API<br/><small>ECS/Fargate · Stateless · Validates</small></div>
+        </div>
+        <div class="arch-arrow-down">↓ produce (partitioned by user_id)</div>
+        <div class="arch-row">
+          <div class="arch-box arch-queue">Kafka: notifications<br/><small>Partitioned by user_id · 7-day retention</small></div>
+        </div>
+        <div class="arch-arrow-down">↓ consume (per channel)</div>
+        <div class="arch-row arch-row-3">
+          <div class="arch-box arch-worker">Email Worker<br/><small>ECS</small></div>
+          <div class="arch-box arch-worker">SMS Worker<br/><small>ECS</small></div>
+          <div class="arch-box arch-worker">Push Worker<br/><small>ECS</small></div>
+        </div>
+        <div class="arch-arrow-down">↓ external providers</div>
+        <div class="arch-row arch-row-3">
+          <div class="arch-box arch-external">SES<br/><small>Email</small></div>
+          <div class="arch-box arch-external">Twilio<br/><small>SMS</small></div>
+          <div class="arch-box arch-external">FCM / APNS<br/><small>Push</small></div>
+        </div>
+        <div class="arch-arrow-down">↓ write status</div>
+        <div class="arch-section-label arch-section-read">Read Path</div>
+        <div class="arch-row">
+          <div class="arch-box arch-db">DynamoDB<br/><small>notification status store<br/>PK: user_id · SK: notification_id</small></div>
+        </div>
+        <div class="arch-arrow-up">↑ reads (status + list)</div>
+        <div class="arch-row">
+          <div class="arch-box arch-cache">ElastiCache Redis<br/><small>60s TTL on user preferences · 5min on status</small></div>
+        </div>
+        <div class="arch-arrow-up">↑</div>
+        <div class="arch-row">
+          <div class="arch-box arch-service">Query API (read)<br/><small>Stateless</small></div>
+        </div>
+        <div class="arch-arrow-up">↑</div>
+        <div class="arch-row">
+          <div class="arch-box arch-client">Client / Mobile</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">🎙️</div>
+      <div>
+        <strong>Narrate it like this (45 seconds):</strong>
+        <blockquote>"Submit is async. Clients hit the API gateway, which handles auth, rate limiting, and idempotency dedup against a Redis cache of recent keys. The API service writes the payload to a Kafka topic partitioned by user_id — that gives us ordering per user and horizontal scale. Three worker pools consume the topic, one per channel — email, SMS, push — so we can scale and fail them independently. Each worker calls the external provider and writes status back to DynamoDB.
+        <br/><br/>On the read path, the query API reads from DynamoDB through a Redis cache. Preferences are cached with 60-second TTL because they rarely change."</blockquote>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">State the risks in your own design — unprompted</h3>
+    <div class="risks-grid">
+      <div class="risk-card">
+        <div class="risk-num">1</div>
+        <div>
+          <strong>Hot partition problem</strong>
+          <p>Kafka partitioned by user_id — if a single user gets millions of notifications (enterprise broadcast), we get a hot partition.</p>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-num">2</div>
+        <div>
+          <strong>External provider reliability</strong>
+          <p>SES, Twilio, FCM are outside our control. Need circuit breakers and a fallback channel.</p>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-num">3</div>
+        <div>
+          <strong>Status write-back lag</strong>
+          <p>Status write to DynamoDB is async with respect to the provider call — window where notification is sent but status is still QUEUED. Accept eventual consistency and document it.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">⭐</div>
+      <div>
+        <strong>Why this one move matters most:</strong>
+        <p>Proactively naming your design's weaknesses signals: Dive Deep, Are Right a Lot, Have Backbone, and Ownership — four Amazon Leadership Principles in 30 seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PHASE 5 ────────────────────────────────────────────────────────── -->
+<section id="phase5" class="section" aria-labelledby="phase5-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Phase 5</span>
+      <h2 id="phase5-title">Deep Dive + Failure Modes</h2>
+      <p class="section-desc">The reactive second half. The interviewer picks a component — you show depth, not just breadth. This is where SDE II vs Senior is decided.</p>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">🎯</div>
+      <div>
+        <strong>Goal: Demonstrate three things</strong>
+        <ul>
+          <li>Depth on the component(s) the interviewer picks — schema, access pattern, partitioning, tuning</li>
+          <li>Failure-mode thinking — what breaks, how you detect it, how you recover</li>
+          <li>Trade-off reasoning — every choice has a downside; senior engineers name it themselves</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Expect These 7 Probes (Interviewer Picks 3–5)</h3>
+    <div class="probe-list">
+      <div class="probe-item"><span class="probe-num">1</span>"Tell me more about the database — schema, keys, partitioning."</div>
+      <div class="probe-item"><span class="probe-num">2</span>"What happens when [X component] fails?"</div>
+      <div class="probe-item"><span class="probe-num">3</span>"How do you handle retries without double-processing?"</div>
+      <div class="probe-item"><span class="probe-num">4</span>"What's the consistency model here?"</div>
+      <div class="probe-item"><span class="probe-num">5</span>"How does this scale 10x from here?"</div>
+      <div class="probe-item"><span class="probe-num">6</span>"What's your monitoring and alerting strategy?"</div>
+      <div class="probe-item"><span class="probe-num">7</span>"What if [external dependency] is slow — not down, just slow?"</div>
+    </div>
+
+    <h3 class="subsection-title">The 5 Deep Dives — Know Them Cold</h3>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="true" aria-controls="dd-db">
+        Deep Dive 1 — Database: Schema, Keys, Capacity, Hot Partition
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="dd-db" class="collapsible-body">
+        <div class="dd-steps">
+          <div class="dd-step">
+            <div class="dd-step-title">1. Schema — only fields that matter</div>
+            <div class="code-block" data-label="Table: notifications">
+              <button class="copy-btn" aria-label="Copy code">Copy</button>
+              <pre><code>notification_id (uuid), user_id, channel,
+template_id, payload (JSON), status,
+created_at, sent_at, attempts</code></pre>
+            </div>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">2. Partition key + sort key — match the access pattern</div>
+            <div class="callout callout-tip">
+              <div class="callout-icon">💡</div>
+              <div>"PK = user_id, SK = created_at DESC — matches the dominant read: latest notifications for a user."</div>
+            </div>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">3. Secondary indexes — only what you need</div>
+            <p>"GSI on notification_id alone for status lookup by ID. We won't index on template_id — that's analytics, goes to Redshift."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">4. Capacity — tie back to Phase 2 numbers</div>
+            <p>"17K writes/sec peak. Each DynamoDB partition handles ~1K writes/sec → minimum 17 partitions active. user_id distributes well unless one user spikes — that's the hot-partition risk."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">5. Hot partition — this is where you score or fail</div>
+            <div class="callout callout-tip">
+              <div class="callout-icon">⭐</div>
+              <div>"For enterprise broadcasts: (1) write-sharding — append random suffix to PK (user_id + bucket 0–9), fan out reads across 10 buckets. (2) Detect hot users at the API layer and route to a separate high-throughput pipeline."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="dd-consistency">
+        Deep Dive 2 — Consistency: Read-Your-Writes, Cross-Region, Concurrent
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="dd-consistency" class="collapsible-body" hidden>
+        <div class="dd-steps">
+          <div class="dd-step">
+            <div class="dd-step-title">Read-your-own-writes</div>
+            <p>"Write to Kafka first; DynamoDB updates async. Window of seconds where submit succeeded but list query doesn't show it. Option A: accept eventual consistency + document it. Option B: write a minimal placeholder row to DynamoDB synchronously before returning 202. I'd pick B — cheap write removes a class of support tickets."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Cross-region consistency</div>
+            <p>"DynamoDB Global Tables are eventually consistent across regions (~&lt;1s). Fine for notifications. For financial/ordering-sensitive data: single-region write + regional failover, not active-active."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Concurrent writes (duplicate submit)</div>
+            <p>"Idempotency key at API gateway with Redis cache (24h TTL). Duplicate in-flight → return stored response. Failed and not yet retried → cache holds in-flight status."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="dd-queue">
+        Deep Dive 3 — Message Queue: Partitioning, At-Least-Once, Poison Messages, Replay
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="dd-queue" class="collapsible-body" hidden>
+        <div class="dd-steps">
+          <div class="dd-step">
+            <div class="dd-step-title">Partitioning strategy</div>
+            <p>"Partitioned by user_id — per-user ordering, one consumer owns a coherent slice. ~200 partitions based on peak throughput / per-partition ceiling."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Consumer groups + scaling</div>
+            <p>"Each channel is a separate consumer group. Email ~20 instances, SMS ~10, Push ~30. Rebalancing via Kafka group coordinator on join/leave."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">At-least-once vs exactly-once</div>
+            <p>"Kafka is at-least-once by default. Handle duplicates at the worker by checking notification_id against a dedup cache before calling the provider. Exactly-once transactional APIs add 20–30% latency — not worth it for this workload."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Poison messages + lag</div>
+            <p>"After 5 retries → DLQ. Alert on DLQ depth. Also alert on consumer lag &gt;60s — if a provider slows down, lag grows; scale out workers or circuit-break that channel."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Replay</div>
+            <p>"7-day retention lets us replay from a given offset after a bug. Without it, a schema bug could silently corrupt downstream state for hours before anyone noticed."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="dd-cache">
+        Deep Dive 4 — Cache: Strategy, TTL, Eviction, Stampede
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="dd-cache" class="collapsible-body" hidden>
+        <div class="dd-steps">
+          <div class="dd-step">
+            <div class="dd-step-title">Strategy</div>
+            <p>"Cache-aside. Read → check Redis → miss → read DynamoDB → populate. Write → invalidate the key. Cache-aside over write-through because writes aren't the hot path here."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">TTL</div>
+            <p>"60s for user preferences, 5min for notification status. TTL is a safety net — real correctness comes from explicit invalidation."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Eviction + sizing</div>
+            <p>"LRU. Sized to hold the top 10% of users by request frequency — they make up ~70% of traffic."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Stampede mitigation</div>
+            <p>"Popular key expires → burst of DB reads. Mitigate with: (1) randomized jitter on TTLs, (2) single-flight guard that coalesces concurrent misses for the same key."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">What NOT to cache</div>
+            <p>"Don't cache the list endpoint — cursor pagination + fast-moving data is a poor cache target. Cache by notification_id and user_id+'preferences'."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-trigger" aria-expanded="false" aria-controls="dd-service">
+        Deep Dive 5 — Service Layer: Stateless, Autoscaling, Deployment, Graceful Shutdown
+        <span class="collapsible-icon">▼</span>
+      </button>
+      <div id="dd-service" class="collapsible-body" hidden>
+        <div class="dd-steps">
+          <div class="dd-step">
+            <div class="dd-step-title">Stateless</div>
+            <p>"App servers hold no session state. All state lives in DynamoDB, Redis, or Kafka. Enables aggressive autoscaling."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Autoscaling</div>
+            <p>"Scale on CPU &gt;60% or request queue depth. Minimum floor of 10 instances across 3 AZs — prevents cold-start kills."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Deployment</div>
+            <p>"Blue/green behind the LB. Canary 5% for 10 minutes, ramp on success, roll back on SLO breach."</p>
+          </div>
+          <div class="dd-step">
+            <div class="dd-step-title">Graceful shutdown</div>
+            <p>"On SIGTERM: stop accepting requests, drain in-flight up to 30s, then exit. Kafka consumer commits offsets before leaving group."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Failure-Mode Framework -->
+    <h3 class="subsection-title">Failure-Mode Framework — 5 Questions Per Dependency</h3>
+    <p class="step-intro">Run through this list for every external dependency. You'll cover 90% of what interviewers probe.</p>
+    <div class="fm-grid">
+      <div class="fm-card">
+        <div class="fm-num">1</div>
+        <div><strong>What if it's down?</strong><p>Retries, circuit breaker, fallback, fail closed vs fail open</p></div>
+      </div>
+      <div class="fm-card">
+        <div class="fm-num">2</div>
+        <div><strong>What if it's slow but up?</strong><p>Timeouts, bulkheads, shed load</p></div>
+      </div>
+      <div class="fm-card">
+        <div class="fm-num">3</div>
+        <div><strong>What if it returns an error?</strong><p>Exponential backoff + jitter, DLQ after N attempts</p></div>
+      </div>
+      <div class="fm-card">
+        <div class="fm-num">4</div>
+        <div><strong>What if it returns wrong data?</strong><p>Validation, checksums, idempotency</p></div>
+      </div>
+      <div class="fm-card">
+        <div class="fm-num">5</div>
+        <div><strong>What if it processes twice?</strong><p>Idempotency keys, dedup cache at worker</p></div>
+      </div>
+    </div>
+
+    <!-- Failure Scenarios -->
+    <h3 class="subsection-title">Failure Scenarios — Have Crisp Answers for These</h3>
+    <div class="failure-scenarios">
+      <div class="failure-item">
+        <div class="failure-label">App server crashes</div>
+        <p>LB health checks, traffic shifts to healthy instances, autoscaler launches replacement. In-flight requests lost — only safe if client retries idempotently.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">AZ fails</div>
+        <p>Multi-AZ minimum 3 AZs. DynamoDB + S3 inherently multi-AZ; RDS has standby; ALB is regional and spans AZs.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">Region fails</div>
+        <p>DynamoDB Global Tables, S3 cross-region replication, Route 53 health-based DNS failover (60s TTL). Active-active = consistency cost + complexity.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">External provider down (SES / Twilio)</div>
+        <p>Circuit breaker opens at N consecutive failures. Messages buffer in Kafka. Wait for recovery OR activate secondary provider. Alerts fire immediately.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">Kafka consumer falls behind</div>
+        <p>Alert at 60s lag. Scale out consumers OR circuit-break the slow provider and shed to DLQ so backlog doesn't grow unboundedly.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">Thundering herd on recovery</div>
+        <p>Exponential backoff + jitter on clients. Progressive ramp-up (10% → 25% → 50% → 100%) on the service side.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">Poison message in queue</div>
+        <p>Retry 5x → DLQ. Alert on DLQ depth. Runbook covers common causes.</p>
+      </div>
+      <div class="failure-item">
+        <div class="failure-label">Clock skew across services</div>
+        <p>Don't use local timestamps for ordering. Use logical clocks: Kafka offset, DB sequence, or snowflake ID.</p>
+      </div>
+    </div>
+
+    <!-- Worked Example -->
+    <h3 class="subsection-title">Worked Example — SES Down for 30 Minutes</h3>
+    <div class="callout callout-info">
+      <div class="callout-icon">🎙️</div>
+      <div>
+        <strong>The question:</strong> "Walk me through what happens if the email provider (SES) goes down for 30 minutes."
+        <blockquote>"Three things happen in order.<br/><br/>
+        <strong>Detection:</strong> Each email worker tracks provider response codes. &gt;5% failure rate over 60s → circuit breaker opens + CloudWatch alarm pages on-call.<br/><br/>
+        <strong>Buffering:</strong> Email SLA is minutes, not seconds. Messages accumulate in Kafka. At 17K/sec × 30min ≈ 30M messages. 7-day retention, sized for &gt;24h outage — we can absorb it.<br/><br/>
+        <strong>Recovery:</strong> Circuit breaker goes half-open. Ramp workers 10% → 25% → 50% → 100% over 5 minutes. Scale out workers to drain backlog during ramp. For longer outages, divert high-priority mail (password reset) to a fallback provider via a pluggable 'provider strategy.' For 30 minutes, buffer-and-wait is the right call."</blockquote>
+      </div>
+    </div>
+
+    <!-- Common Traps -->
+    <h3 class="subsection-title">Common Traps — Don't Fall Here</h3>
+    <div class="risks-grid">
+      <div class="risk-card">
+        <div class="risk-num">!</div>
+        <div>
+          <strong>Vague consistency claims</strong>
+          <p>"Eventually consistent" without a concrete answer for read-your-own-writes, cross-region, and concurrent writes.</p>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-num">!</div>
+        <div>
+          <strong>Hand-waving the hot partition</strong>
+          <p>If you use user_id as a partition key, have the write-sharding answer ready. Interviewers always ask about skew.</p>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-num">!</div>
+        <div>
+          <strong>Retries without idempotency</strong>
+          <p>Retries without idempotency = duplicates. Every design with retries needs an explicit idempotency story.</p>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-num">!</div>
+        <div>
+          <strong>"It's in the cloud" as durability</strong>
+          <p>Name the guarantees: "S3 is 11 nines." "DynamoDB replicates across 3 AZs synchronously." Specifics earn points.</p>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-num">!</div>
+        <div>
+          <strong>Defensive when challenged</strong>
+          <p>If the interviewer pushes on a choice, say "That's a fair point — let me reconsider." Signals Have Backbone + willingness to update under evidence.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Minute -->
+    <div class="callout callout-tip">
+      <div class="callout-icon">⭐</div>
+      <div>
+        <strong>The SDE II Close — Last 1–2 Minutes</strong>
+        <blockquote>"To recap — I designed a notification system for 500M daily deliveries. Optimized for reliability and throughput over latency (SLA is channel-dependent, not sub-second). Deliberate trade-offs: at-least-once semantics with dedup at the worker, eventual consistency on status reads, single-region writes with multi-region DR instead of active-active.<br/><br/>
+        If I had more time, I'd dig into the user-preferences service more carefully — preference changes need strict ordering and I glossed over that. I'd also validate the DynamoDB throughput model against actual traffic curves."</blockquote>
+        <p>This close shows: you remember what you designed, you name your trade-offs, and you know what's unresolved — three senior signals in 30 seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── KEY TAKEAWAYS ─────────────────────────────────────────────────── -->
+<section id="takeaways" class="section section-alt" aria-labelledby="takeaways-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Summary</span>
+      <h2 id="takeaways-title">Key Takeaways</h2>
+      <p class="section-desc">The moves that separate SDE II candidates at Amazon.</p>
+    </div>
+
+    <div class="takeaways-grid">
+      <div class="takeaway-card">
+        <div class="takeaway-icon">🎯</div>
+        <h4>Always play back</h4>
+        <p>Summarize requirements at the end of Phase 1 before moving forward. Misalignment is deadly.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">📐</div>
+        <h4>Drive the numbers</h4>
+        <p>If the interviewer won't give you numbers, propose your own. "I'll assume 100M DAU…" is a leadership signal.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">🔌</div>
+        <h4>Mix protocols explicitly</h4>
+        <p>REST for external, gRPC internal, Kafka for fan-out, WebSockets for push. State the mix out loud.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">📊</div>
+        <h4>Justify every box</h4>
+        <p>No component exists "just because." One-line justification for each. Aim for 8–12 components max.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">🗄️</div>
+        <h4>Name the access pattern</h4>
+        <p>"DynamoDB, PK=user_id, SK=notification_id" is right. "DynamoDB because it scales" is a name-drop. Don't.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">⚠️</div>
+        <h4>State your design's risks</h4>
+        <p>Name three weaknesses before the interviewer does. This is the single highest-signal move in the interview.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">🔢</div>
+        <h4>Quantify failure answers</h4>
+        <p>"Retries with backoff" is junior. "100ms start, 10s cap, 5 attempts, plus jitter" is senior. Always add numbers.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-icon">🏁</div>
+        <h4>Close strong</h4>
+        <p>Last 90 seconds: what you built, what you optimized for, what you traded off, and what's still unresolved.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHEAT SHEET ─────────────────────────────────────────────────────── -->
+<section id="cheatsheet" class="section" aria-labelledby="cheatsheet-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Daily Revision</span>
+      <h2 id="cheatsheet-title">All Phases Cheat Sheet</h2>
+      <p class="section-desc">Read this every morning. One card per phase — the essentials only.</p>
+    </div>
+
+    <div class="cheat-grid">
+      <div class="cheat-card">
+        <div class="cheat-phase-num">01</div>
+        <h3>Clarify Requirements</h3>
+        <ul>
+          <li>What problem? Who are users? What client?</li>
+          <li>Top 3–5 features? MVP vs nice-to-have?</li>
+          <li>Read/write ratio? Sync or async response?</li>
+          <li><strong>End with a play-back summary and get agreement</strong></li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-phase-num">02</div>
+        <h3>Capacity &amp; NFRs</h3>
+        <ul>
+          <li>DAU × actions/day → QPS → peak (3×)</li>
+          <li>Events/day × record size → storage/year × years × 3x replication</li>
+          <li>Shortcuts: 1M/day ≈ 12/sec · 1B/day ≈ 12K/sec</li>
+          <li><strong>Connect math to design choices out loud</strong></li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-phase-num">03</div>
+        <h3>API Design</h3>
+        <ul>
+          <li>Operations from features → method + path + body + status codes</li>
+          <li>REST (external) · gRPC (internal) · Kafka/SQS (async) · WS (real-time)</li>
+          <li>Mix protocols and state the mix explicitly</li>
+          <li><strong>Bridge: "Given X is async, the write path will be..."</strong></li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-phase-num">04</div>
+        <h3>High-Level Architecture</h3>
+        <ul>
+          <li>Draw: Client → CDN/LB/Gateway → Service → Cache → DB → Queue → Workers</li>
+          <li>Name DB with access pattern, not just the product name</li>
+          <li>Sync vs async? Where exactly is the handoff?</li>
+          <li><strong>State 3 risks unprompted — highest-signal move</strong></li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-phase-num">05</div>
+        <h3>Deep Dive + Failures</h3>
+        <ul>
+          <li>DB: schema → PK/SK → indexes → capacity → hot partition fix</li>
+          <li>Queue: partitioning · at-least-once + dedup · DLQ · replay</li>
+          <li>Failures: down? slow? error? wrong data? twice?</li>
+          <li><strong>Close: what you built + trade-offs + what's unresolved</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">If You Only Have 5 Minutes</h3>
+    <div class="quick-revision">
+      <div class="quick-item"><span class="quick-num">P1</span><span>Clarify → play back requirements → get alignment</span></div>
+      <div class="quick-item"><span class="quick-num">P2</span><span>DAU → QPS → storage → propose your own numbers if needed</span></div>
+      <div class="quick-item"><span class="quick-num">P3</span><span>Write 3–5 endpoints → mix protocols → bridge to architecture</span></div>
+      <div class="quick-item"><span class="quick-num">P4</span><span>Draw data flow → justify every DB with access pattern → state 3 risks</span></div>
+      <div class="quick-item"><span class="quick-num">P5</span><span>Schema + PK/SK → failure mode per dependency → close with trade-offs</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── INTERVIEW TEMPLATE ──────────────────────────────────────────────── -->
+<section id="template" class="section section-alt" aria-labelledby="template-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Memorize This</span>
+      <h2 id="template-title">One Simple Interview Template</h2>
+      <p class="section-desc">A single reusable structure that works for almost every system design problem.</p>
+    </div>
+
+    <div class="template-block">
+      <div class="tmpl-step">
+        <div class="tmpl-step-num">1</div>
+        <div class="tmpl-step-content">
+          <strong>Clarify (5 min)</strong>
+          <p>"What problem? Who uses it? What's the MVP? Read/write ratio?"<br/>
+          → Play back: "So we're building X for Y users. Core features: A, B, C. Scale: Z. Sound right?"</p>
+        </div>
+      </div>
+      <div class="tmpl-step">
+        <div class="tmpl-step-num">2</div>
+        <div class="tmpl-step-content">
+          <strong>Numbers (5 min)</strong>
+          <p>DAU × actions = QPS. Events × size = storage. If no numbers given: "I'll propose 100M DAU..."<br/>
+          → Write the NFR table. Connect math to design choices before moving on.</p>
+        </div>
+      </div>
+      <div class="tmpl-step">
+        <div class="tmpl-step-num">3</div>
+        <div class="tmpl-step-content">
+          <strong>APIs (5 min)</strong>
+          <p>List 3–5 operations. Protocol: REST / gRPC / Kafka / WS. Write: method + path + body + status.<br/>
+          → "Given X is async, the write path will be a thin API layer writing to a durable queue..."</p>
+        </div>
+      </div>
+      <div class="tmpl-step">
+        <div class="tmpl-step-num">4</div>
+        <div class="tmpl-step-content">
+          <strong>Architecture (15 min)</strong>
+          <p>Draw client → entry → service → cache → DB → queue → workers → external deps.<br/>
+          → Justify every DB with access pattern. State 3 design risks unprompted.</p>
+        </div>
+      </div>
+      <div class="tmpl-step">
+        <div class="tmpl-step-num">5</div>
+        <div class="tmpl-step-content">
+          <strong>Deep Dive (20–25 min, interviewer-driven)</strong>
+          <p>DB: schema → PK/SK → indexes → capacity. Failures: 5 questions per dependency.<br/>
+          → Quantify everything. Name trade-offs. Recover gracefully if you don't know something.</p>
+        </div>
+      </div>
+      <div class="tmpl-step tmpl-step-star">
+        <div class="tmpl-step-num tmpl-star">★</div>
+        <div class="tmpl-step-content">
+          <strong>Close (1–2 min)</strong>
+          <p>"I designed X, optimized for Y. Trade-offs: A, B, C. If more time: I'd dig into..."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-icon">⏱️</div>
+      <div>
+        <strong>Time split for a 60-minute interview:</strong>
+        <p>Phase 1: 5 min &nbsp;·&nbsp; Phase 2: 5 min &nbsp;·&nbsp; Phase 3: 5 min &nbsp;·&nbsp; Phase 4: 15 min &nbsp;·&nbsp; Phase 5: 25 min &nbsp;·&nbsp; Close: 5 min</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── BAR RAISER IMPACT LINES ─────────────────────────────────────────── -->
+<section id="impact" class="section" aria-labelledby="impact-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Bar Raiser</span>
+      <h2 id="impact-title">Impact Lines — What to Say</h2>
+      <p class="section-desc">Natural sentences you can speak in the interview to sound structured, thoughtful, and leadership-oriented.</p>
+    </div>
+
+    <div class="impact-groups">
+      <div class="impact-group">
+        <h3 class="impact-group-title">Trade-offs</h3>
+        <div class="impact-list">
+          <div class="impact-item">"I'm using at-least-once semantics, which means we handle duplicates at the worker. The trade-off is complexity — dedup caches, idempotency logic — in exchange for simpler infrastructure and 20–30% lower latency than exactly-once."</div>
+          <div class="impact-item">"I chose eventual consistency on status reads because the SLA is minutes, not milliseconds. Strong consistency would add a round trip — not worth the cost for this access pattern."</div>
+          <div class="impact-item">"Single-region write with DR over active-active: simpler recovery, lower cost, and write consistency is guaranteed. Active-active is right at higher scale but introduces write conflicts I'd rather not own today."</div>
+        </div>
+      </div>
+
+      <div class="impact-group">
+        <h3 class="impact-group-title">Handling Ambiguity</h3>
+        <div class="impact-list">
+          <div class="impact-item">"You haven't given me scale numbers — that's fine. I'll propose 100M DAU, 500M events/day, P99 under 200ms. If those feel off, tell me and I'll recalibrate before going further."</div>
+          <div class="impact-item">"I'm going to design for the happy path first and call out the edge cases I'm deferring. I'd rather ship something coherent than an incomplete design that tries to handle everything."</div>
+          <div class="impact-item">"I haven't tuned DynamoDB for exactly this pattern before. My instinct is X because of Y, but I'd want to benchmark before committing. What would you normally do here?"</div>
+        </div>
+      </div>
+
+      <div class="impact-group">
+        <h3 class="impact-group-title">Scaling</h3>
+        <div class="impact-list">
+          <div class="impact-item">"At 175K peak reads/sec, a single relational DB won't cut it. I need a cache in front and a partitioned store. I'm designing for peak, not average — the 3× multiplier is what breaks single-instance systems."</div>
+          <div class="impact-item">"I partitioned Kafka by user_id to get per-user ordering and let each consumer own a coherent slice. ~200 partitions, based on peak throughput divided by per-partition ceiling."</div>
+          <div class="impact-item">"For the hot-partition case: write-sharding with a random suffix distributes load across 10 buckets. Reads fan out across those buckets and merge at the application layer."</div>
+        </div>
+      </div>
+
+      <div class="impact-group">
+        <h3 class="impact-group-title">Reliability</h3>
+        <div class="impact-list">
+          <div class="impact-item">"Three things I'd want to harden first: the Kafka hot-partition risk on enterprise broadcasts, the external provider reliability, and the status write-back lag window. I'd rather name these myself than have them be surprise deep-dives."</div>
+          <div class="impact-item">"Exponential backoff with jitter: 100ms start, capped at 10s, max 5 attempts. Jitter is critical — without it, a thundering herd retries in sync and hammers the downstream on recovery."</div>
+          <div class="impact-item">"Circuit breaker opens at 5% failure rate over 60 seconds. Half-open on next probe. On success: progressive ramp 10% → 25% → 50% → 100%. Never slam the recovered service."</div>
+        </div>
+      </div>
+
+      <div class="impact-group">
+        <h3 class="impact-group-title">Customer Obsession</h3>
+        <div class="impact-list">
+          <div class="impact-item">"The user submits and gets a 202 immediately. They don't care that delivery is async — but they do care if they submit and don't see it in their list. So I'll write a placeholder row synchronously. One cheap write removes a whole class of support tickets."</div>
+          <div class="impact-item">"Password reset is time-sensitive. Promotional email isn't. If we're degraded, I'd divert high-priority mail to a fallback provider first and let the promotional backlog drain when SES recovers."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <p>Amazon SDE II Interview Prep · System Design Framework</p>
+    <p class="footer-sub">Generated from internal study notes · 2026</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

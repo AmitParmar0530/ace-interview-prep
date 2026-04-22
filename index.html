@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Amazon SDE II Interview Prep — A complete study hub covering system design, coding patterns, behavioral, and more." />
+  <title>Amazon SDE II · Interview Prep Hub</title>
+  <link rel="stylesheet" href="portal.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ─── SIDEBAR ──────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar" aria-label="Site navigation">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-icon">A</div>
+      <div class="logo-text">
+        <span class="logo-title">Ace Interview</span>
+        <span class="logo-sub">Amazon SDE II Prep</span>
+      </div>
+    </div>
+    <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Topics">
+    <div class="nav-section">
+      <div class="nav-section-label">System Design</div>
+      <ul>
+        <li>
+          <a href="documents/system-design-amazon-interview/index.html" class="nav-link nav-link-active">
+            <span class="nav-link-icon">🏗️</span>
+            <span>System Design Framework</span>
+            <span class="nav-badge">4 Phases</span>
+          </a>
+        </li>
+        <li>
+          <a href="documents/system-design-concepts/index.html" class="nav-link">
+            <span class="nav-link-icon">⚡</span>
+            <span>System Design Concepts</span>
+            <span class="nav-badge">Ready</span>
+          </a>
+        </li>
+        <li>
+          <a href="documents/core-concepts/index.html" class="nav-link">
+            <span class="nav-link-icon">🧩</span>
+            <span>Core Concepts</span>
+            <span class="nav-badge">14 Topics</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link nav-link-soon">
+            <span class="nav-link-icon">🗄️</span>
+            <span>Database Deep Dive</span>
+            <span class="nav-badge nav-badge-soon">Soon</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Coding Patterns</div>
+      <ul>
+        <li>
+          <a href="#" class="nav-link nav-link-soon">
+            <span class="nav-link-icon">🔁</span>
+            <span>Sliding Window</span>
+            <span class="nav-badge nav-badge-soon">Soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link nav-link-soon">
+            <span class="nav-link-icon">🌲</span>
+            <span>Trees & Graphs</span>
+            <span class="nav-badge nav-badge-soon">Soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link nav-link-soon">
+            <span class="nav-link-icon">💡</span>
+            <span>Dynamic Programming</span>
+            <span class="nav-badge nav-badge-soon">Soon</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Behavioral</div>
+      <ul>
+        <li>
+          <a href="documents/leadership-principles/index.html" class="nav-link">
+            <span class="nav-link-icon">🧭</span>
+            <span>Leadership Principles</span>
+            <span class="nav-badge">Ready</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link nav-link-soon">
+            <span class="nav-link-icon">⭐</span>
+            <span>STAR Stories</span>
+            <span class="nav-badge nav-badge-soon">Soon</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <span class="theme-icon">🌙</span>
+      <span class="theme-label">Dark Mode</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ─── OVERLAY ───────────────────────────────────────────────────────────── -->
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+
+<!-- ─── MAIN ─────────────────────────────────────────────────────────────── -->
+<div class="main-wrap">
+
+  <!-- Top Bar -->
+  <header class="topbar" role="banner">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-breadcrumb">
+      <span>Amazon SDE II Prep</span>
+    </div>
+    <div class="topbar-right">
+      <span class="progress-label">4 of 9 topics</span>
+      <div class="progress-bar-wrap" aria-label="Study progress">
+        <div class="progress-bar" style="width: 44%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="main-content" id="main" role="main">
+
+    <!-- Hero -->
+    <section class="hero" aria-label="Welcome">
+      <div class="hero-bg"></div>
+      <div class="hero-inner">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          Amazon SDE II · Interview Prep Hub
+        </div>
+        <h1>
+          Your complete guide to<br />
+          <span class="hero-gradient">cracking the loop</span>
+        </h1>
+        <p class="hero-desc">
+          Structured study materials covering system design, coding patterns, and behavioral interviews —
+          built to help you think like a bar-raiser, not just pass a test.
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">4</div>
+            <div class="stat-label">Topics ready</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <div class="stat-num">4</div>
+            <div class="stat-label">Phases covered</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <div class="stat-num">8+</div>
+            <div class="stat-label">Patterns coming</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section" aria-labelledby="topics-title">
+      <div class="section-inner">
+        <div class="section-header">
+          <h2 id="topics-title">Study Topics</h2>
+          <p>Click any card to start studying. New topics are added as documents are uploaded.</p>
+        </div>
+
+        <!-- System Design Category -->
+        <div class="category-group">
+          <div class="category-header">
+            <div class="category-icon" style="background: linear-gradient(135deg,#7c3aed,#a855f7);">🏗️</div>
+            <div>
+              <h3>System Design</h3>
+              <p>Architecture, scalability, trade-offs, and Amazon-scale thinking</p>
+            </div>
+          </div>
+
+          <div class="topic-grid">
+            <!-- LIVE -->
+            <a href="documents/system-design-amazon-interview/index.html" class="topic-card topic-card-live" aria-label="System Design Framework — 4 phases, ready to study">
+              <div class="card-glow"></div>
+              <div class="card-top">
+                <div class="card-icon">🏗️</div>
+                <span class="card-status card-live">Ready</span>
+              </div>
+              <h4>System Design Framework</h4>
+              <p>Phase-by-phase playbook: requirements → capacity → API design → architecture. Includes a worked notification system example.</p>
+              <div class="card-meta">
+                <span class="meta-tag">4 Phases</span>
+                <span class="meta-tag">Back-of-envelope math</span>
+                <span class="meta-tag">DB matrix</span>
+              </div>
+              <div class="card-arrow">Study now →</div>
+            </a>
+
+            <!-- LIVE -->
+            <a href="documents/system-design-concepts/index.html" class="topic-card topic-card-live" aria-label="System Design Concepts — ready to study">
+              <div class="card-glow"></div>
+              <div class="card-top">
+                <div class="card-icon">⚡</div>
+                <span class="card-status card-live">Ready</span>
+              </div>
+              <h4>System Design Concepts</h4>
+              <p>Caching strategy with Redis, Bloom filter optimization, and cursor-based pagination at scale — with diagrams and code.</p>
+              <div class="card-meta">
+                <span class="meta-tag">Redis caching</span>
+                <span class="meta-tag">Bloom filter</span>
+                <span class="meta-tag">Pagination</span>
+              </div>
+              <div class="card-arrow">Study now →</div>
+            </a>
+
+            <!-- LIVE -->
+            <a href="documents/core-concepts/index.html" class="topic-card topic-card-live" aria-label="Core Concepts — 14 topics, ready to study">
+              <div class="card-glow"></div>
+              <div class="card-top">
+                <div class="card-icon">🧩</div>
+                <span class="card-status card-live">Ready</span>
+              </div>
+              <h4>Core Concepts</h4>
+              <p>14 cheat sheets — scalability, availability, reliability, consistent hashing, distributed transactions, idempotency, geo-redundancy, and more.</p>
+              <div class="card-meta">
+                <span class="meta-tag">14 topics</span>
+                <span class="meta-tag">Quick Recall</span>
+                <span class="meta-tag">AI Engineering</span>
+              </div>
+              <div class="card-arrow">Study now →</div>
+            </a>
+
+            <div class="topic-card topic-card-soon" aria-label="Database Deep Dive — coming soon">
+              <div class="card-top">
+                <div class="card-icon">🗄️</div>
+                <span class="card-status card-soon">Soon</span>
+              </div>
+              <h4>Database Deep Dive</h4>
+              <p>DynamoDB, Aurora, Redis, S3 — when to use what, access pattern design, and partitioning strategies.</p>
+              <div class="card-meta">
+                <span class="meta-tag">AWS databases</span>
+                <span class="meta-tag">Access patterns</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coding Patterns -->
+        <div class="category-group">
+          <div class="category-header">
+            <div class="category-icon" style="background: linear-gradient(135deg,#0891b2,#06b6d4);">💻</div>
+            <div>
+              <h3>Coding Patterns</h3>
+              <p>LeetCode patterns, data structures, and algorithm frameworks</p>
+            </div>
+          </div>
+
+          <div class="topic-grid">
+            <div class="topic-card topic-card-soon">
+              <div class="card-top"><div class="card-icon">🔁</div><span class="card-status card-soon">Soon</span></div>
+              <h4>Sliding Window</h4>
+              <p>Fixed and variable window techniques for substring and subarray problems.</p>
+              <div class="card-meta"><span class="meta-tag">Array</span><span class="meta-tag">String</span></div>
+            </div>
+            <div class="topic-card topic-card-soon">
+              <div class="card-top"><div class="card-icon">🌲</div><span class="card-status card-soon">Soon</span></div>
+              <h4>Trees & Graphs</h4>
+              <p>DFS, BFS, topological sort, union-find, and shortest path algorithms.</p>
+              <div class="card-meta"><span class="meta-tag">DFS/BFS</span><span class="meta-tag">Graph</span></div>
+            </div>
+            <div class="topic-card topic-card-soon">
+              <div class="card-top"><div class="card-icon">💡</div><span class="card-status card-soon">Soon</span></div>
+              <h4>Dynamic Programming</h4>
+              <p>Top-down, bottom-up, state machine patterns with Amazon interview frequency.</p>
+              <div class="card-meta"><span class="meta-tag">Memoization</span><span class="meta-tag">Tabulation</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behavioral -->
+        <div class="category-group">
+          <div class="category-header">
+            <div class="category-icon" style="background: linear-gradient(135deg,#059669,#10b981);">🧭</div>
+            <div>
+              <h3>Behavioral</h3>
+              <p>Amazon Leadership Principles and STAR-formatted stories</p>
+            </div>
+          </div>
+
+          <div class="topic-grid">
+            <a href="documents/leadership-principles/index.html" class="topic-card topic-card-live" aria-label="Leadership Principles — ready to study">
+              <div class="card-glow"></div>
+              <div class="card-top"><div class="card-icon">🧭</div><span class="card-status card-live">Ready</span></div>
+              <h4>Leadership Principles</h4>
+              <p>All 16 Amazon LPs with deep dives on Bias for Action and Have Backbone; Disagree &amp; Commit — what they test and how to signal them.</p>
+              <div class="card-meta"><span class="meta-tag">16 principles</span><span class="meta-tag">2 deep dives</span><span class="meta-tag">STAR tips</span></div>
+              <div class="card-arrow">Study now →</div>
+            </a>
+            <div class="topic-card topic-card-soon">
+              <div class="card-top"><div class="card-icon">⭐</div><span class="card-status card-soon">Soon</span></div>
+              <h4>STAR Story Bank</h4>
+              <p>Template and worked examples for structuring Situation, Task, Action, Result answers.</p>
+              <div class="card-meta"><span class="meta-tag">STAR method</span><span class="meta-tag">Templates</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Quick Tips -->
+    <section class="tips-section" aria-labelledby="tips-title">
+      <div class="section-inner">
+        <h2 id="tips-title">Before You Study</h2>
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-icon">🎯</div>
+            <h4>Start with System Design</h4>
+            <p>It's the highest-signal round. Master the 4-phase framework before anything else.</p>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon">📐</div>
+            <h4>Practice out loud</h4>
+            <p>Read the frameworks aloud. Amazon interviews reward structured verbal communication, not silent thinking.</p>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon">⚠️</div>
+            <h4>Name your trade-offs</h4>
+            <p>Every design decision has a cost. Stating it before the interviewer does is the bar-raiser move.</p>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon">🔄</div>
+            <h4>Iterate, don't perfect</h4>
+            <p>Interviewers want to see how you think, not a finished product. Pause, check in, adjust.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+      <div class="section-inner">
+        <div class="footer-inner">
+          <div class="footer-logo">
+            <div class="logo-icon logo-icon-sm">A</div>
+            <span>Ace Interview · Amazon SDE II Prep</span>
+          </div>
+          <p class="footer-note">Add new documents to the <code>documents/</code> folder to generate more topic pages.</p>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="portal.js"></script>
+</body>
+</html>
